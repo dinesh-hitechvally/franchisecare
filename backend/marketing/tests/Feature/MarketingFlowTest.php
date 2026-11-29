@@ -4,9 +4,9 @@ namespace Tests\Feature;
 
 use App\Models\Campaign;
 use App\Models\EmailLog;
+use App\Models\Person;
 use App\Models\SmsLog;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Support\Facades\Mail;
 use Tests\TestCase;
 
 class MarketingFlowTest extends TestCase
@@ -69,7 +69,7 @@ class MarketingFlowTest extends TestCase
         // unsigned redirect must be rejected (open-redirect guard)
         $this->get("/api/t/c/{$log->track_token}?u=https://evil.com&s=bad")->assertNotFound();
 
-        $person = \App\Models\Person::withoutGlobalScopes()->first();
+        $person = Person::withoutGlobalScopes()->first();
         $this->get("/api/unsubscribe/{$person->unsubscribe_token}")->assertOk();
         $this->assertFalse($person->fresh()->is_subscribed);
     }
@@ -120,7 +120,7 @@ class MarketingFlowTest extends TestCase
         $this->app['auth']->forgetGuards();
         $this->getJson('/api/layouts', $b)->assertJsonCount(0);
         $this->deleteJson("/api/layouts/$id", [], $b)->assertNotFound();
-        $this->app["auth"]->forgetGuards(); // same process: drop the cached user before acting as A again
+        $this->app['auth']->forgetGuards(); // same process: drop the cached user before acting as A again
         $this->deleteJson("/api/layouts/$id", [], $a)->assertNoContent();
     }
 

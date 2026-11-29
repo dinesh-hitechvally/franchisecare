@@ -16,6 +16,7 @@ use RuntimeException;
 class ImageSearch
 {
     public const KEYLESS = ['openverse' => 'Openverse (free licences)', 'wikimedia' => 'Wikimedia Commons'];
+
     public const KEYED = ['unsplash' => 'Unsplash', 'pexels' => 'Pexels', 'pixabay' => 'Pixabay'];
 
     /** @return array<string,string> provider id => label, only those usable right now */

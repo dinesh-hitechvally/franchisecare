@@ -18,6 +18,10 @@ return new class extends Migration
             $table->string('email', 255)->nullable();
             $table->string('phone', 40)->nullable();
             $table->string('job_title', 120)->nullable();
+            $table->enum('role', ['VIEWER', 'EDITOR', 'ADMIN', 'OWNER'])->nullable();
+            $table->enum('two_factor_frequency', ['ALWAYS', 'DAILY', 'WEEKLY', 'MONTHLY'])->nullable();
+            $table->enum('two_factor_preferred', ['TOTP', 'EMAIL', 'SMS'])->nullable();
+            $table->enum('two_factor_delivery', ['PREFERRED', 'ALL'])->nullable();
             $table->dateTime('email_verified_at')->nullable();
             $table->string('password', 255)->nullable();
             $table->string('remember_token', 100)->nullable();

@@ -1,8 +1,11 @@
 import { createRouter, createWebHistory } from 'vue-router'
 import { useAuth } from './stores/auth'
+import { useUi } from './stores/ui'
 
 const routes = [
   { path: '/login', component: () => import('./views/Login.vue'), meta: { guest: true } },
+  { path: '/forgot-password', component: () => import('./views/ForgotPassword.vue'), meta: { guest: true } },
+  { path: '/reset-password', component: () => import('./views/ResetPassword.vue'), meta: { guest: true } },
   { path: '/', redirect: '/dashboard' },
   { path: '/dashboard', component: () => import('./views/Dashboard.vue') },
 
@@ -92,6 +95,7 @@ const routes = [
       { path: 'push', component: () => import('./views/PushConfig.vue') },
       { path: 'users', component: () => import('./views/Users.vue') },
       { path: 'api', component: () => import('./views/Integrations.vue') },
+      { path: 'two-factor', component: () => import('./views/TwoFactor.vue') },
       { path: 'activity', component: () => import('./views/ActivityLogs.vue') },
     ],
   },
@@ -109,13 +113,20 @@ const routes = [
 
 const router = createRouter({ history: createWebHistory(), routes })
 
+// the parts of the app only admins and the owner may open (the server refuses everyone else as well)
+const ADMIN_AREAS = ['/integrations', '/automation/webhooks', '/settings/company', '/settings/email', '/settings/sms', '/settings/push', '/settings/users', '/settings/api']
+
 router.beforeEach(async (to) => {
   const auth = useAuth()
   if (!auth.token) return to.meta.guest ? true : '/login'
   if (!auth.user) {
     try { await auth.fetchMe() } catch (e) { return '/login' }
   }
-  if (to.meta.guest) return '/dashboard'
+  if (to.meta.guest) return to.path === '/reset-password' ? true : '/dashboard' // the link in the email works even while signed in
+  if (ADMIN_AREAS.some((p) => to.path === p || to.path.startsWith(p + '/')) && !auth.isAdmin) {
+    useUi().show('Only an admin can open that.')
+    return '/dashboard'
+  }
 })
 
 export default router

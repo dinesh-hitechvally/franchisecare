@@ -193,6 +193,7 @@ class KlaviyoExportTest extends TestCase
         $this->assertStringContainsString('missing required scopes: lists:read', $message);
         $this->assertStringContainsString('reconnect', $message);
     }
+
     public function test_the_permissions_a_connection_really_has_can_be_checked_without_changing_anything(): void
     {
         $this->fakeKlaviyo();
@@ -220,7 +221,7 @@ class KlaviyoExportTest extends TestCase
         $this->assertNotEmpty(Integration::withoutGlobalScopes()->sole()->settings['scopes_checked_at']);
 
         foreach (array_filter($this->calls, fn ($c) => $c->method() === 'POST') as $post) { // the checks that write ask for nothing to be made
-            $attributes = json_decode(json_encode($post->data()["data"]["attributes"]), true); // empty, or an empty list of profiles
+            $attributes = json_decode(json_encode($post->data()['data']['attributes']), true); // empty, or an empty list of profiles
             $this->assertTrue($attributes === [] || $attributes === ['profiles' => ['data' => []]]);
         }
     }
@@ -239,6 +240,7 @@ class KlaviyoExportTest extends TestCase
         $this->assertTrue($list['klaviyo']['auto_connect']['can_check_scopes']);
         $this->assertFalse($list['mailchimp']['auto_connect']['can_check_scopes']);
     }
+
     public function test_import_can_read_one_list_only(): void
     {
         $this->fakeKlaviyo();

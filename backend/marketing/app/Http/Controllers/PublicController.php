@@ -2,21 +2,24 @@
 
 namespace App\Http\Controllers;
 
+use App\Jobs\SendFormNotificationJob;
+use App\Jobs\SendMessageJob;
 use App\Models\Company;
-use App\Models\Person;
-use App\Models\PeopleList;
+use App\Models\EmailLog;
 use App\Models\Form;
 use App\Models\FormSubmission;
 use App\Models\LandingPage;
-use App\Models\EmailLog;
+use App\Models\PeopleList;
+use App\Models\Person;
 use App\Models\Tag;
 use App\Services\Automation;
-use App\Jobs\SendFormNotificationJob;
-use App\Jobs\SendMessageJob;
 use App\Services\Captcha;
 use App\Services\FormFields;
 use App\Services\FormRenderer;
 use App\Services\MessageRenderer;
+use App\Services\PersonSources;
+use App\Services\Push\PagePrompt;
+use App\Services\PushSettings;
 use App\Services\WebhookDispatcher;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
@@ -98,7 +101,7 @@ class PublicController extends Controller
             }
             $pushScript = true;
 
-            return \App\Services\Push\PagePrompt::script($nonce, \App\Services\PushSettings::siteKey($company));
+            return PagePrompt::script($nonce, PushSettings::siteKey($company));
         }, $html);
 
         // the "browser tab title" set when publishing wins over the placeholder title in the generated HTML
@@ -273,7 +276,7 @@ class PublicController extends Controller
                 ]));
                 $person->save();
             }
-            \App\Services\PersonSources::seen($person, 'form', ['external_id' => $form->id, 'label' => $form->name, 'created' => $created]);
+            PersonSources::seen($person, 'form', ['external_id' => $form->id, 'label' => $form->name, 'created' => $created]);
             $person->setCustom($custom, blanksOnly: ! $created); // a repeat submission never overwrites what we already know
 
             $listIds = PeopleList::withoutGlobalScope('company')->where('company_id', $biz)->whereIn('id', $form->list_ids ?? [])->pluck('id')->all();

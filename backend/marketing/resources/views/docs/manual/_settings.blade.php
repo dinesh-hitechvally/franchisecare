@@ -9,7 +9,7 @@
       <tr><td><b>Company profile</b></td><td>Business name, phone, website, support email, postal address and the email footer. The company logo is chosen in <b>Media</b>.</td></tr>
       <tr><td><b>Email sending</b></td><td>The sender name and address, the reply-to address, and the mail service that actually delivers your email (below).</td></tr>
       <tr><td><b>SMS sending</b></td><td>The SMS provider and the sender.</td></tr>
-      <tr><td><b>Users</b></td><td>Who can sign in to your company. Everyone you add has full access; there are no roles. A new user always joins your company.</td></tr>
+      <tr><td><b>Users</b></td><td>Who can sign in to your company, and what each may do. <b>Viewer</b>: look but change nothing. <b>Editor</b>: works with people, campaigns, templates, forms and pages (the default for a new user). <b>Admin</b>: also settings, connections, webhooks, API keys and users. <b>Owner</b>: everything, and the only one who can add or change owners. Only admins and the owner see Integrations and most of Settings. A company always has an owner, and nobody can change their own role. A new user always joins your company.</td></tr>
       <tr><td><b>API keys</b></td><td>Keys that let other systems (your website, Zapier, a CRM) add and look up people. See the <a href="/docs/api">API documentation</a>.</td></tr>
       <tr><td><b>My activity</b></td><td>A list of your own actions, with a <i>View</i> button for the details of each.</td></tr>
     </tbody>

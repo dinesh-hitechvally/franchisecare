@@ -78,6 +78,12 @@ abstract class Provider
         return 'audience';
     }
 
+    /** What this platform can tell us as it happens: ['events' => the events to switch on], or null when it cannot. */
+    public function webhooks(): ?array
+    {
+        return null;
+    }
+
     /** Can the platform list the places contacts live in (Mailchimp audiences, Klaviyo lists), so the person picks from a list instead of typing an id? */
     public function hasAudiences(): bool
     {
@@ -156,7 +162,7 @@ abstract class Provider
     {
         return [
             'key' => $this->key(), 'label' => $this->label(), 'category' => $this->category(), 'uses_url' => $this->usesUrl(), 'description' => $this->description(),
-            'fields' => $this->fields(), 'steps' => $this->steps(), 'consent_note' => $this->consentNote(), 'settings' => $this->extraSettings(), 'auto_connect' => $this->describeAutoConnect(), 'supports_export' => $this->supportsExport(), 'export_note' => $this->supportsExport() ? $this->exportNote() : null, 'has_audiences' => $this->hasAudiences(), 'audience_noun' => $this->audienceNoun(),
+            'fields' => $this->fields(), 'steps' => $this->steps(), 'consent_note' => $this->consentNote(), 'settings' => $this->extraSettings(), 'auto_connect' => $this->describeAutoConnect(), 'supports_export' => $this->supportsExport(), 'export_note' => $this->supportsExport() ? $this->exportNote() : null, 'has_audiences' => $this->hasAudiences(), 'audience_noun' => $this->audienceNoun(), 'webhooks' => $this->webhooks(),
         ];
     }
 
@@ -199,7 +205,7 @@ abstract class Provider
                 }
                 $response = in_array($verb, ['POST', 'PUT', 'PATCH'], true) ? $request->send($verb, $url, $body) : (empty($options['query']) ? $request->get($url) : $request->get($url, $options['query']));
             } catch (ConnectionException $e) {
-                throw new IntegrationException('Could not reach '.(parse_url($url, PHP_URL_HOST) ?: 'the site').'. Check the address and that the site is online.');
+                throw IntegrationException::temporary('Could not reach '.(parse_url($url, PHP_URL_HOST) ?: 'the site').'. Check the address and that the site is online.');
             }
 
             if ($response->status() === 401 && ! $renewed && $this->canRefresh($integration)) { // the token was revoked or expired early: renew once and retry
@@ -225,13 +231,16 @@ abstract class Provider
     /** The error to show for a failed answer, in the platform's own words where it gives them. */
     protected function failed(Response $response, string $denied, string $notFound): IntegrationException
     {
-        return new IntegrationException(match (true) {
+        $temporary = $response->status() === 429 || $response->serverError(); // busy or broken at their end: waiting usually helps
+        $message = (match (true) {
             in_array($response->status(), [401, 403], true) => $denied,
             $response->status() === 404 => $notFound,
             $response->status() === 429 => 'The platform is limiting requests right now. Try again in a few minutes.',
             $response->serverError() => 'The platform had a problem (HTTP '.$response->status().'). Try again in a few minutes.',
             default => 'The platform answered with an unexpected error (HTTP '.$response->status().').',
         });
+
+        return $temporary ? IntegrationException::temporary($message) : new IntegrationException($message);
     }
 
     /** The common shape of one customer. */

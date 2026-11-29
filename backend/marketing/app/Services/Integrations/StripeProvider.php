@@ -86,13 +86,13 @@ class StripeProvider extends Provider
     {
         return [
             [
-                'name' => 'STRIPE_CONNECT_CLIENT_ID', 
-                'example' => 'ca_your_client_id'
-            ], 
+                'name' => 'STRIPE_CONNECT_CLIENT_ID',
+                'example' => 'ca_your_client_id',
+            ],
             [
-                'name' => 'STRIPE_CONNECT_SECRET_KEY', 
-                'example' => 'sk_live_your_secret_key'
-            ]
+                'name' => 'STRIPE_CONNECT_SECRET_KEY',
+                'example' => 'sk_live_your_secret_key',
+            ],
         ];
     }
 
@@ -211,6 +211,25 @@ class StripeProvider extends Provider
         return (string) ($name ?: 'Stripe account');
     }
 
+    /** A Stripe customer in the common shape the importer takes (a sync and a webhook both use it). */
+    public function fromStripe(array $c): array
+    {
+        [$first, $surname] = array_pad(explode(' ', trim((string) ($c['name'] ?? '')), 2), 2, null);
+
+        return $this->customer($c['id'] ?? '', $c['email'] ?? null, $first, $surname, $c['phone'] ?? null, null);
+    }
+
+    /** One customer, as Stripe has it. */
+    public function customerById(Integration $integration, string $id): array
+    {
+        return $this->get($integration, '/customers/'.rawurlencode($id))->json() ?? [];
+    }
+
+    public function webhooks(): ?array
+    {
+        return ['events' => StripeWebhooks::EVENTS];
+    }
+
     /** The cursor is the id of the last customer of the page (Stripe's own paging). Only new customers are asked for after the first import. */
     public function customers(Integration $integration, ?string $cursor, ?CarbonInterface $since, int $limit = 100): array
     {
@@ -222,8 +241,7 @@ class StripeProvider extends Provider
         $last = null;
         foreach ($body['data'] ?? [] as $c) {
             $last = $c['id'] ?? $last;
-            [$first, $surname] = array_pad(explode(' ', trim((string) ($c['name'] ?? '')), 2), 2, null);
-            $customers[] = $this->customer($c['id'] ?? '', $c['email'] ?? null, $first, $surname, $c['phone'] ?? null, null);
+            $customers[] = $this->fromStripe($c);
         }
 
         return [$customers, ! empty($body['has_more']) && $last ? $last : null];

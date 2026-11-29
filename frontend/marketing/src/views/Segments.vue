@@ -20,7 +20,7 @@ const busy = ref(false)
 
 const OPS = {
   is: 'is', in: 'is', not_in: 'is not', equals: 'equals', contains: 'contains', not_contains: 'does not contain',
-  starts_with: 'starts with', after: 'on or after', before: 'before', yes: 'did', no: 'did not',
+  starts_with: 'starts with', at_least: 'is at least', at_most: 'is at most', less_than: 'is less than', after: 'on or after', before: 'before', yes: 'did', no: 'did not',
 }
 const SOURCES = [['manual', 'Added manually'], ['import', 'CSV import'], ['form', 'Sign-up form'], ['api', 'API']]
 const meta = (key) => fields.value.find((f) => f.key === key)
@@ -44,7 +44,7 @@ function open(s) {
 function fieldChanged(r) {
   const f = meta(r.field)
   r.op = f.ops[0]
-  r.value = f.type === 'bool' ? 'true' : f.type === 'source' ? 'manual' : f.type === 'days' ? '30' : ''
+  r.value = f.type === 'bool' ? 'true' : f.type === 'source' ? 'manual' : f.type === 'days' ? '30' : f.type === 'number' ? '1' : ''
 }
 
 let timer
@@ -126,6 +126,8 @@ onMounted(async () => {
         <select v-else-if="meta(r.field).type === 'source'" v-model="r.value" style="flex: 1"><option v-for="[v, l] in SOURCES" :key="v" :value="v">{{ l }}</option></select>
         <DateInput v-else-if="meta(r.field).type === 'date'" v-model="r.value" style="flex: 1" />
         <input v-else-if="meta(r.field).type === 'days'" v-model="r.value" type="number" min="1" max="365" style="width: 90px" /><span v-if="meta(r.field).type === 'days'">days</span>
+        <input v-else-if="meta(r.field).type === 'number'" v-model="r.value" type="number" min="0" style="width: 110px" />
+        <input v-else-if="meta(r.field).type === 'money'" v-model="r.value" type="number" min="0" step="0.01" style="width: 130px" placeholder="amount" />
         <input v-else v-model="r.value" style="flex: 1" placeholder="value" />
 
         <button type="button" class="x" title="Remove rule" @click="form.rules.splice(i, 1)">&times;</button>

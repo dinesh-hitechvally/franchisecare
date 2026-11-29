@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Casts\Upper;
 use App\Models\Concerns\Auditable;
 use App\Models\Concerns\BelongsToCompany;
 use Illuminate\Database\Eloquent\Model;
@@ -35,7 +36,7 @@ class Media extends Model
 
     protected function casts(): array
     {
-        return ['kind' => \App\Casts\Upper::class, 'size' => 'integer', 'width' => 'integer', 'height' => 'integer'];
+        return ['kind' => Upper::class, 'size' => 'integer', 'width' => 'integer', 'height' => 'integer'];
     }
 
     /** The public address of the file: no sign-in needed, protected by the long random token. */

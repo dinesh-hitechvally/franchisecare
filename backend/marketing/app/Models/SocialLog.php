@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Casts\Upper;
 use App\Models\Concerns\BelongsToCompany;
 use App\Models\Concerns\IsSendLog;
 use Illuminate\Database\Eloquent\Model;
@@ -21,7 +22,7 @@ class SocialLog extends Model
 
     protected function casts(): array
     {
-        return ['source' => \App\Casts\Upper::class, 'platform' => \App\Casts\Upper::class, 'sent_at' => 'datetime'];
+        return ['source' => Upper::class, 'platform' => Upper::class, 'sent_at' => 'datetime'];
     }
 
     public function getChannelAttribute(): string

@@ -5,10 +5,12 @@ namespace App\Services\Integrations;
 use App\Models\Integration;
 use App\Models\PeopleList;
 use App\Models\Person;
+use App\Models\PersonSource;
 use App\Models\Tag;
 use App\Services\Automation;
 use App\Services\PersonSources;
 use App\Services\Subscriptions;
+use Illuminate\Support\Facades\DB;
 
 /**
  * Turns the customers a platform returns into People, following the connection's settings.
@@ -53,24 +55,97 @@ class Importer
         };
     }
 
-    /** @param array $stats {fetched, created, updated, skipped}: counted on as customers are handled */
+    /**
+     * @param  array  $stats  {fetched, created, updated, skipped}: counted on as customers are handled
+     *
+     * A page of customers is looked up together (the people who already exist, what they already have, where they come from) instead of
+     * one query each, so a repeat sync of thousands of unchanged customers costs a handful of queries, not thousands.
+     */
     public function import(array $customers, array &$stats): void
     {
+        $page = $this->preload($customers);
+
         foreach ($customers as $customer) {
             $stats['fetched']++;
             try {
-                $this->one($customer, $stats);
+                $this->one($customer, $stats, $page);
             } catch (\Throwable $e) {
                 report($e);
                 $stats['skipped']++; // one bad customer must not stop the other thousands
             }
         }
+
+        // the customers nothing changed for: "seen on the platform again" is one query for all of them
+        if ($page['touch']) {
+            PersonSource::withoutGlobalScope('company')->whereIn('id', $page['touch'])->update(['last_synced_at' => now(), 'updated_at' => now()]);
+        }
     }
 
-    protected function one(array $c, array &$stats): void
+    /** The email a customer is matched by (lower case, valid), or null. */
+    protected function emailOf(array $c): ?string
     {
-        $email = ! empty($c['email']) && filter_var($c['email'], FILTER_VALIDATE_EMAIL) ? mb_strtolower($c['email']) : null;
-        $phone = ! empty($c['phone']) ? mb_substr($c['phone'], 0, 30) : null;
+        return ! empty($c['email']) && filter_var($c['email'], FILTER_VALIDATE_EMAIL) ? mb_strtolower($c['email']) : null;
+    }
+
+    protected function phoneOf(array $c): ?string
+    {
+        return ! empty($c['phone']) ? mb_substr($c['phone'], 0, 30) : null;
+    }
+
+    /**
+     * What is already known about the customers of one page: the people who exist (by email, or by phone for customers without one),
+     * which of the connection's tags and list they already have, and the rows saying they came from this connection.
+     *
+     * @return array{byEmail: array<string, Person>, byPhone: array<string, Person>, tags: array<int, array<int, int>>, lists: array<int, true>, sources: array<int, PersonSource>, touch: array<int, int>}
+     */
+    protected function preload(array $customers): array
+    {
+        $companyId = $this->integration->company_id;
+        $emails = $phones = [];
+        foreach ($customers as $c) {
+            if ($email = $this->emailOf($c)) {
+                $emails[] = $email;
+            } elseif ($phone = $this->phoneOf($c)) {
+                $phones[] = $phone;
+            }
+        }
+
+        $people = collect();
+        foreach (['email' => $emails, 'phone' => $phones] as $column => $values) {
+            if ($values) {
+                $people = $people->concat(Person::withoutGlobalScope('company')->where('company_id', $companyId)->whereIn($column, array_values(array_unique($values)))->get());
+            }
+        }
+
+        $page = ['byEmail' => [], 'byPhone' => [], 'tags' => [], 'lists' => [], 'sources' => [], 'touch' => []];
+        foreach ($people as $person) {
+            $person->email && $page['byEmail'][mb_strtolower($person->email)] ??= $person;
+            $person->phone && $page['byPhone'][$person->phone] ??= $person;
+        }
+
+        $ids = $people->pluck('id')->unique()->values()->all();
+        if ($ids) {
+            if ($this->tagIds) {
+                foreach (DB::table('person_tag')->whereIn('person_id', $ids)->whereIn('tag_id', $this->tagIds)->get(['person_id', 'tag_id']) as $row) {
+                    $page['tags'][$row->person_id][] = $row->tag_id;
+                }
+            }
+            if ($this->listId) {
+                foreach (DB::table('people_list_members')->whereIn('person_id', $ids)->where('people_list_id', $this->listId)->pluck('person_id') as $id) {
+                    $page['lists'][$id] = true;
+                }
+            }
+            $page['sources'] = PersonSource::withoutGlobalScope('company')->where('platform', $this->integration->provider)
+                ->where('integration_id', $this->integration->id)->whereIn('person_id', $ids)->get()->keyBy('person_id')->all();
+        }
+
+        return $page;
+    }
+
+    protected function one(array $c, array &$stats, array &$page): void
+    {
+        $email = $this->emailOf($c);
+        $phone = $this->phoneOf($c);
         if (! $email && ! $phone) {
             $stats['skipped']++; // nobody to send to
 
@@ -78,8 +153,7 @@ class Importer
         }
 
         $companyId = $this->integration->company_id;
-        $person = Person::withoutGlobalScope('company')->where('company_id', $companyId)
-            ->where(fn ($q) => $email ? $q->where('email', $email) : $q->where('phone', $phone))->first();
+        $person = $email ? ($page['byEmail'][$email] ?? null) : ($page['byPhone'][$phone] ?? null);
         $created = ! $person;
         $changed = false; // an existing person: did anything about them change?
 
@@ -90,6 +164,8 @@ class Importer
             ]);
             $person->save();
             $stats['created']++;
+            // the same customer again later on this page finds the person just made
+            $email ? $page['byEmail'][$email] = $person : $page['byPhone'][$phone] = $person;
         } else {
             $fill = array_filter([
                 'first_name' => $person->first_name ?: ($c['first_name'] ?? null),
@@ -104,22 +180,34 @@ class Importer
             }
         }
 
-        $newLists = $this->listId && ! $person->lists()->where('people_lists.id', $this->listId)->exists() ? [$this->listId] : [];
-        $newTags = array_values(array_diff($this->tagIds, $person->tags()->pluck('tags.id')->all()));
-        if ($this->listId) {
-            $person->lists()->syncWithoutDetaching([$this->listId]);
+        // what the connection adds to everyone it brings in: its list and its tags (only what is not there already)
+        $newLists = $this->listId && empty($page['lists'][$person->id]) ? [$this->listId] : [];
+        $newTags = array_values(array_diff($this->tagIds, $page['tags'][$person->id] ?? []));
+        if ($newLists) {
+            $created ? $person->lists()->attach($newLists) : $person->lists()->syncWithoutDetaching($newLists);
+            $page['lists'][$person->id] = true;
         }
-        $person->tags()->syncWithoutDetaching($this->tagIds);
+        if ($newTags) {
+            $created ? $person->tags()->attach($newTags) : $person->tags()->syncWithoutDetaching($newTags); // a new person has nothing to compare with: no need to look
+            $page['tags'][$person->id] = array_merge($page['tags'][$person->id] ?? [], $newTags);
+        }
 
         if (! $created) {
             ($changed || $newLists || $newTags) ? $stats['updated']++ : $stats['skipped']++;
         }
 
         // where this person comes from, with their id on the platform (a person found on several platforms keeps one row for each)
-        PersonSources::seen($person, $this->integration->provider, [
-            'integration_id' => $this->integration->id, 'external_id' => $c['id'] ?? '', 'label' => $this->integration->name,
-            'created' => $created, 'changed' => $changed || $newLists || $newTags, 'sync_id' => $this->syncId, 'direction' => 'in',
-        ]);
+        $row = $page['sources'][$person->id] ?? null;
+        $external = mb_substr((string) ($c['id'] ?? ''), 0, 191);
+        if ($row && ! $changed && ! $newLists && ! $newTags && ($external === '' || $row->external_id === $external) && $row->label === mb_substr((string) $this->integration->name, 0, 255)) {
+            $page['touch'][] = $row->id; // nothing to say but "seen again"
+        } else {
+            PersonSources::seen($person, $this->integration->provider, [
+                'integration_id' => $this->integration->id, 'external_id' => $c['id'] ?? '', 'label' => $this->integration->name,
+                'created' => $created, 'changed' => $changed || $newLists || $newTags, 'sync_id' => $this->syncId, 'direction' => 'in',
+                'row' => $row, // already looked up (null: there is none), so it is not looked up again
+            ]);
+        }
 
         // joining a list or getting a tag can start workflows: only when the connection says so, so importing a whole store does not email everyone by surprise
         if ($this->integration->setting('run_automations', false)) {

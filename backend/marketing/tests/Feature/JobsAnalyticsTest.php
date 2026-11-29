@@ -3,8 +3,8 @@
 namespace Tests\Feature;
 
 use App\Models\Campaign;
-use App\Models\EmailLog;
 use App\Models\Company;
+use App\Models\EmailLog;
 use App\Models\Integration;
 use App\Models\IntegrationSync;
 use Illuminate\Foundation\Testing\RefreshDatabase;

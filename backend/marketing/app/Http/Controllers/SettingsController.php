@@ -2,7 +2,9 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Media;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 
 class SettingsController extends Controller
 {
@@ -26,7 +28,7 @@ class SettingsController extends Controller
             'profile.industry' => 'nullable|string|max:120',
             'profile.support_email' => 'nullable|email|max:255',
             // the logo is picked from the media library (images only, this company's own): never a typed address or a direct upload
-            'profile.logo_media_id' => ['nullable', 'integer', \Illuminate\Validation\Rule::exists('media', 'id')->where('company_id', $request->user()->company_id)->where('kind', 'IMAGE')->whereNull('deleted_at')],
+            'profile.logo_media_id' => ['nullable', 'integer', Rule::exists('media', 'id')->where('company_id', $request->user()->company_id)->where('kind', 'IMAGE')->whereNull('deleted_at')],
             'profile.city' => 'nullable|string|max:120',
             'profile.state' => 'nullable|string|max:120',
             'profile.postcode' => 'nullable|string|max:20',
@@ -49,7 +51,7 @@ class SettingsController extends Controller
     protected function payload($company): array
     {
         $out = $company->only('name', 'from_name', 'from_email', 'reply_to', 'address');
-        $out['logo_url'] = \App\Models\Media::logoUrl($company); // for the preview
+        $out['logo_url'] = Media::logoUrl($company); // for the preview
         $out['profile'] = collect(['phone', 'website', 'legal_name', 'tax_id', 'industry', 'support_email', 'logo_media_id', 'city', 'state', 'postcode', 'country'])
             ->mapWithKeys(fn ($k) => [$k => $company->setting('profile.'.$k, '')])->all();
 

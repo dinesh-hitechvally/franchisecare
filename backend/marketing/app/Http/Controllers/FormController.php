@@ -2,11 +2,12 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\PersonField;
-use App\Models\PeopleList;
 use App\Models\Form;
+use App\Models\PeopleList;
+use App\Models\PersonField;
 use App\Models\Tag;
 use App\Services\Attachments;
+use App\Services\FormEmbed;
 use App\Services\FormFields;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
@@ -73,7 +74,7 @@ class FormController extends Controller
         $form->setAttribute('style', $form->resolvedStyle());
         $form->setAttribute('notify_emails', $form->notify_emails ?? []);
         $form->setAttribute('url', url('/f/'.$form->slug));
-        $form->setAttribute('embed_script', \App\Services\FormEmbed::scriptUrl($form->company)); // the one-script embed (Share → Embed with JavaScript)
+        $form->setAttribute('embed_script', FormEmbed::scriptUrl($form->company)); // the one-script embed (Share → Embed with JavaScript)
 
         return $form;
     }

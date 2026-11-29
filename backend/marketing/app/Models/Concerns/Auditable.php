@@ -4,6 +4,7 @@ namespace App\Models\Concerns;
 
 use App\Services\History;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\Pivot;
 
 /**
  * Mirrors the model's table: after every create, update, delete or restore a full copy of the row is written to
@@ -26,7 +27,7 @@ trait Auditable
         });
 
         static::deleted(function (Model $m) {
-            $forced = method_exists($m, 'isForceDeleting') && $m->isForceDeleting() && ! ($m instanceof \Illuminate\Database\Eloquent\Relations\Pivot);
+            $forced = method_exists($m, 'isForceDeleting') && $m->isForceDeleting() && ! ($m instanceof Pivot);
             History::record($forced ? 'purged' : 'deleted', $m);
         });
 

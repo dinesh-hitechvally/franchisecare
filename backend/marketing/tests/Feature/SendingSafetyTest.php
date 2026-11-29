@@ -2,10 +2,12 @@
 
 namespace Tests\Feature;
 
+use App\Jobs\SendCampaignJob;
 use App\Jobs\SendMessageJob;
 use App\Models\Campaign;
 use App\Models\Company;
 use App\Models\EmailLog;
+use App\Models\Person;
 use App\Models\Template;
 use App\Services\MessageRenderer;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -41,7 +43,7 @@ class SendingSafetyTest extends TestCase
         $this->postJson("/api/campaigns/$id/send", [], $h)->assertOk();
 
         $sent = Mail::mailer()->getSymfonyTransport()->messages()->last()->getOriginalMessage();
-        $token = \App\Models\Person::withoutGlobalScopes()->value('unsubscribe_token');
+        $token = Person::withoutGlobalScopes()->value('unsubscribe_token');
         $this->assertStringContainsString("/api/unsubscribe/$token", $sent->getHeaders()->get('List-Unsubscribe')->getBodyAsString());
         $this->assertSame('List-Unsubscribe=One-Click', $sent->getHeaders()->get('List-Unsubscribe-Post')->getBodyAsString());
         $this->assertStringContainsString('Visit our shop (https://example.com/a)', $sent->getTextBody());
@@ -49,7 +51,7 @@ class SendingSafetyTest extends TestCase
 
         // the one-click button posts to the same address and unsubscribes the person
         $this->post("/api/unsubscribe/$token")->assertOk();
-        $this->assertFalse((bool) \App\Models\Person::withoutGlobalScopes()->first()->is_subscribed);
+        $this->assertFalse((bool) Person::withoutGlobalScopes()->first()->is_subscribed);
     }
 
     public function test_plain_text_is_readable(): void
@@ -69,7 +71,7 @@ class SendingSafetyTest extends TestCase
 
         Queue::fake();
         $this->postJson("/api/campaigns/$id/send", [], $h)->assertOk();
-        (new \App\Jobs\SendCampaignJob($id))->handle();
+        (new SendCampaignJob($id))->handle();
 
         $delays = collect(Queue::pushed(SendMessageJob::class))->map(fn ($j) => (int) now()->diffInSeconds($j->delay, false))->sort()->values()->all();
         $this->assertCount(3, $delays);

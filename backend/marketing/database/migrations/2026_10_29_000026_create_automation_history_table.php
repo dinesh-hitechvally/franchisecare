@@ -20,6 +20,7 @@ return new class extends Migration
             $table->text('detail')->nullable();
             $table->dateTime('created_at')->useCurrent();
             $table->dateTime('deleted_at')->nullable();
+            $table->index('created_at'); // the nightly clean-up (data:prune) deletes by date
         });
     }
 

@@ -2,10 +2,10 @@
 
 namespace Tests\Feature;
 
+use App\Models\EmailLog;
 use App\Models\Person;
 use App\Models\PersonField;
 use App\Models\PersonFieldValue;
-use App\Models\EmailLog;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -185,6 +185,7 @@ class PersonFieldsTest extends TestCase
         $this->assertEquals(['Company', 'Plan tier'], PersonField::withoutGlobalScopes()->orderBy('id')->pluck('label')->all());
         $this->assertEquals(['company' => 'Acme', 'plan_tier' => 'Gold'], Person::withoutGlobalScopes()->first()->customMap());
     }
+
     public function test_a_form_can_use_an_existing_custom_field_without_duplicating_it(): void
     {
         $h = $this->owner();

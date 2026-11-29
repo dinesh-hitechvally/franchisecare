@@ -25,6 +25,28 @@ Demo login (after `--seed`): `demo@franchisecare.test` / `password123` (owner).
 After changing PHP code, run `php artisan queue:restart` — a running worker keeps the old code in memory.
 Production: run the worker under Supervisor and add `* * * * * php artisan schedule:run` to cron.
 
+## Running it for real (workers, deploys, errors)
+
+- **Two things must always run:** the queue worker (sends messages, runs workflows, webhooks and integration syncs) and the scheduler (`* * * * * php artisan schedule:run` in cron).
+- **Keep the worker alive with Supervisor**, so it restarts when it stops:
+
+  ```ini
+  [program:marketing-worker]
+  command=php /var/www/marketing/artisan queue:work --sleep=3 --max-time=3600
+  autostart=true
+  autorestart=true
+  numprocs=1
+  user=www-data
+  stopwaitsecs=3600
+  ```
+- **A worker keeps the code it started with.** After every deploy (or any PHP change) run `php artisan queue:restart`; the worker finishes its job and Supervisor starts a fresh one. While developing, `php artisan queue:listen` reloads the code for every job. A stale worker once ran an old sync job and quietly sent nobody anywhere.
+- **Deploy checklist:** `composer install --no-dev` → `php artisan migrate --force` → `php artisan optimize:clear` (then `php artisan optimize` in production only) → `php artisan queue:restart`. Do not leave cached routes or config on a development machine: a cached route file hides new routes.
+- **A sync that meets a temporary problem** (the platform is busy, unreachable or rate-limiting) waits 1, 5, 15, then 30 minutes and carries on from where it stopped; five tries in all. A real problem (a refused key) fails at once, and a job that dies (timeout, worker stopped) marks its sync failed instead of leaving it "running". Only one sync runs per connection.
+- **Instant updates from Stripe (webhooks):** on a Stripe connection's settings page, copy the address under *Instant updates* into a Stripe webhook endpoint (events `customer.created`, `customer.updated`, `payment_intent.succeeded`), then paste the endpoint's signing secret (`whsec_…`) back. Until the secret is saved every event is refused; each event's signature (and its 5-minute age) is checked, so a copied or replayed message does nothing. New customers become People (not subscribed: paying is not permission to market), and each payment is stored once as a purchase and starts the workflow triggers *Person makes a purchase* and *Person makes their first purchase*. The server must be reachable from the internet (use a tunnel such as ngrok while developing).
+- **Two-step verification:** every person can turn it on under *Settings → My account*. Ways: an **authenticator app** (Google Authenticator, Microsoft Authenticator, Authy, 1Password, Bitwarden… scan the QR code; works offline), an **email code**, and an **SMS code** (offered once the company has an SMS service connected under *SMS sending*). The ways come in two groups that do not mix: an **authenticator app on its own**, or **email and text message together** (either one, or both; any one signs in). To switch group, remove the current ways first (enforced by the server too); 8 one-time **recovery codes** are shown once when the first way is turned on. After a correct password the server returns no session, only a short-lived challenge (10 minutes, 10 wrong tries) that one right code turns into a session; email and SMS codes work for 10 minutes and once, authenticator codes once per 30-second step. Removing a way or making new recovery codes asks for the password again. An admin can switch off a colleague's two-step from *Users → Reset two-step* (only the owner can do it for an owner). **Where the code goes** is also a personal choice: a *preferred way* (shown first at sign-in; the first way set up starts as the preferred one) and either *only the preferred way* or *every email and SMS way at once*. An email or SMS code is sent the moment the password is accepted, so the person is not left pressing "Send code"; an authenticator app needs nothing sent. **How often a code is asked for** is each person's choice under *Two-step verification* (every sign-in, once a day, a week or a month; changing it needs the password). With anything but "every sign-in", the code screen offers to trust that browser: it keeps a token (only a hash is stored here) and skips the code until the time since its last code has passed. The password is always required. A password change, choosing "every sign-in", turning two-step off or an admin reset forgets all trusted browsers; each can also be removed from the list. Passkeys and hardware security keys (WebAuthn) are not built yet.
+- **Errors:** set `SENTRY_LARAVEL_DSN` to send errors to Sentry. Without it nothing is sent anywhere, and people's emails and tokens are never attached.
+- **Dependencies:** run `composer audit` now and then; it lists known security advisories in the packages.
+
 ## Menu → features
 
 **Audience** — **People** (the people you market to: search, filters, bulk actions, CSV import) · Lists · **Tags** (coloured labels) · **Custom Fields** (extra data on people beyond name/email/mobile: company, plan… — defined once, editable on the person, usable as merge tags, filled by forms and the API) ·
@@ -54,7 +76,7 @@ A person is never in the same workflow twice at once, a date trigger never start
 ## Companies and users
 
 - Signing up (**Create a company account**) creates a new company and its first user.
-- A company has many users. Every user has full access — there are no roles — and all of them see the same company data.
+- A company has many users, and all of them see the same company data. A **role** says what each may do: `viewer` (read only), `editor` (content), `admin` (also settings, connections, webhooks, API keys, users) and `owner` (the first user of a company; only an owner adds or changes owners). The first user of a company is its owner; people added in Users default to `editor`. The role is enforced by the `role:` and `can.write` middleware (routes/api.php) and shown in the app by hiding what a person cannot use. Sign-in tokens last `SANCTUM_LOGIN_DAYS` (30); API keys never expire. Rate limits are named in `AppServiceProvider` (login, password-reset, api, heavy). "Forgot your password" emails a link to `/reset-password` in the app.
 - **System Settings → Users** adds people to *your* company: a new user always joins the company of the person who creates them.
 - Companies are completely separate: one company can never see another's people, campaigns, templates, users or settings.
 - A login email belongs to exactly one company.

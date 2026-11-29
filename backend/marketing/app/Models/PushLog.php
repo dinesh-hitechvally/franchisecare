@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Casts\Upper;
 use App\Models\Concerns\BelongsToCompany;
 use App\Models\Concerns\IsSendLog;
 use Illuminate\Database\Eloquent\Model;
@@ -20,7 +21,7 @@ class PushLog extends Model
 
     protected function casts(): array
     {
-        return ['source' => \App\Casts\Upper::class, 'sent_at' => 'datetime', 'clicked_at' => 'datetime'];
+        return ['source' => Upper::class, 'sent_at' => 'datetime', 'clicked_at' => 'datetime'];
     }
 
     public function getChannelAttribute(): string

@@ -9,6 +9,7 @@ use App\Services\Integrations\Providers;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Client\Factory;
 use Illuminate\Http\Client\Request;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Http;
 use Tests\TestCase;
 
@@ -43,7 +44,7 @@ class IntegrationPlatformsTest extends TestCase
         return $this->postJson('/api/integrations', $body, $this->h)->assertStatus($status);
     }
 
-    protected function people(): \Illuminate\Support\Collection
+    protected function people(): Collection
     {
         return Person::withoutGlobalScopes()->orderBy('id')->get()->keyBy('email');
     }

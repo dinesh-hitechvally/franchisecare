@@ -3,8 +3,9 @@
 namespace App\Http\Controllers;
 
 use App\Models\AutomationHistory;
-use App\Models\PeopleList;
 use App\Models\Form;
+use App\Models\PeopleList;
+use App\Models\PersonField;
 use App\Models\Tag;
 use App\Models\Template;
 use App\Models\Workflow;
@@ -124,7 +125,7 @@ class WorkflowController extends Controller
         abort_if(! empty($cfg['tag_id']) && ! Tag::whereKey($cfg['tag_id'])->exists(), 422, 'Trigger tag not found.');
         abort_if(! empty($cfg['form_id']) && ! Form::whereKey($cfg['form_id'])->exists(), 422, 'Trigger form not found.');
         if ($data['trigger_type'] === 'date_reached') {
-            abort_unless(! empty($cfg['field_id']) && \App\Models\PersonField::whereKey($cfg['field_id'])->where('type', 'DATE')->exists(), 422, 'Choose the date field this workflow follows (a custom field of the type Date).');
+            abort_unless(! empty($cfg['field_id']) && PersonField::whereKey($cfg['field_id'])->where('type', 'DATE')->exists(), 422, 'Choose the date field this workflow follows (a custom field of the type Date).');
             abort_if(($cfg['when'] ?? 'on') !== 'on' && (int) ($cfg['days'] ?? 0) < 1, 422, 'Say how many days before or after the date it should start.');
         }
         abort_if($data['trigger_type'] === 'inactive' && (int) ($cfg['days'] ?? 0) < 1, 422, 'Say after how many days without an opened email the workflow starts.');

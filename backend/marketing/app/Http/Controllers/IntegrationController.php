@@ -6,10 +6,13 @@ use App\Models\Integration;
 use App\Models\IntegrationSync;
 use App\Models\PeopleList;
 use App\Models\PersonSyncEvent;
+use App\Models\Segment;
+use App\Models\Tag;
 use App\Services\Integrations\IntegrationException;
 use App\Services\Integrations\MessagingProvider;
 use App\Services\Integrations\Provider;
 use App\Services\Integrations\Providers;
+use App\Services\Integrations\StripeWebhooks;
 use App\Services\Integrations\Syncs;
 use App\Services\Integrations\WordPressProvider;
 use App\Support\ApiResponse;
@@ -233,7 +236,7 @@ class IntegrationController extends Controller
                 abort_unless(PeopleList::whereKey($data['export_list_id'])->exists(), 422, 'That list does not exist.');
                 $lists = array_values(array_unique([...$lists, (int) $data['export_list_id']]));
             }
-            $audience = array_filter(['lists' => $lists, 'segments' => $pick('export_segments', \App\Models\Segment::class, 'segments'), 'tags' => $pick('export_tags', \App\Models\Tag::class, 'tags')]);
+            $audience = array_filter(['lists' => $lists, 'segments' => $pick('export_segments', Segment::class, 'segments'), 'tags' => $pick('export_tags', Tag::class, 'tags')]);
             $settings['export_audience'] = $audience ?: null; // empty = everyone
             $settings['export_list_id'] = null; // replaced by export_audience
         }
@@ -326,6 +329,22 @@ class IntegrationController extends Controller
             // the people sent to the platform, each counted once however often they were sent again
             'exported' => (int) PersonSyncEvent::where('integration_id', $i->id)->where('direction', 'OUT')->where('action', 'SENT')->distinct()->count('person_id'),
             'created_at' => $i->created_at,
-        ];
+        ] + ($provider?->webhooks() ? [
+            // what the person copies into the platform: the address to send events to; it is ready once the signing secret has been saved
+            'webhook_url' => StripeWebhooks::url($i),
+            'webhook_ready' => filled(($i->secrets ?? [])['webhook_secret'] ?? null),
+        ] : []);
+    }
+
+    /** Saves the secret Stripe gives for the endpoint, which is how its messages are proven genuine. Write-only: it is never shown again. */
+    public function webhookSecret(Request $request, Integration $integration)
+    {
+        abort_if(Providers::find($integration->provider)?->webhooks() === null, 404, 'This platform does not send webhooks.');
+        $data = $request->validate(['secret' => ['required', 'string', 'regex:/^whsec_[A-Za-z0-9]{16,}$/']], ['secret.regex' => 'That does not look like a signing secret. It starts with whsec_.']);
+
+        $integration->secrets = array_merge($integration->secrets ?? [], ['webhook_secret' => $data['secret']]);
+        $integration->save();
+
+        return $this->present($integration->fresh());
     }
 }

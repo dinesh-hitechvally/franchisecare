@@ -4,10 +4,10 @@ namespace App\Services;
 
 use App\Jobs\ProcessWorkflowRunJob;
 use App\Models\AutomationHistory;
+use App\Models\EmailLog;
 use App\Models\Person;
 use App\Models\PersonField;
 use App\Models\PersonFieldValue;
-use App\Models\EmailLog;
 use App\Models\Workflow;
 use App\Models\WorkflowRun;
 
@@ -22,6 +22,8 @@ class Automation
         'tag_removed' => ['group' => 'People', 'label' => 'Tag is removed', 'description' => 'Starts when the chosen tag (or any tag) is taken off a person.', 'config' => 'tag'],
         'form_submitted' => ['group' => 'People', 'label' => 'Form is submitted', 'description' => 'Starts when someone submits the chosen sign-up form (or any form).', 'config' => 'form'],
         'unsubscribed' => ['group' => 'People', 'label' => 'Person unsubscribes', 'description' => 'Starts when someone unsubscribes. Workflows never email or text unsubscribed people, so use it to tag them or move them between lists.', 'config' => null],
+        'purchase_made' => ['group' => 'Purchases', 'label' => 'Person makes a purchase', 'description' => 'Starts each time a payment succeeds for someone (needs a Stripe connection with its webhook set up). Use it for a thank-you or a review request.', 'config' => null],
+        'first_purchase' => ['group' => 'Purchases', 'label' => 'Person makes their first purchase', 'description' => 'Starts the first time a payment succeeds for someone (needs a Stripe connection with its webhook set up). Use it for a welcome to customers.', 'config' => null],
         'link_clicked' => ['group' => 'Email activity', 'label' => 'Person clicks a link', 'description' => 'Starts when someone clicks a link in one of your emails: any link, or only links containing the text you choose.', 'config' => 'url'],
         'email_opened' => ['group' => 'Email activity', 'label' => 'Person opens an email', 'description' => 'Starts the first time someone opens each email you send. Opens are counted when the email’s image loads, so some are missed.', 'config' => null],
         'date_reached' => ['group' => 'Time', 'label' => 'A date arrives', 'description' => 'Starts on a date saved on the person (a birthday, a renewal date), or some days before or after it, once or every year. Checked once a day.', 'config' => 'date'],
@@ -95,7 +97,9 @@ class Automation
             }
             // it starts when today = their date + offset (days before = a negative offset); so their date has to be today - offset
             $days = (int) ($cfg['days'] ?? 0);
-            $offset = match ($cfg['when'] ?? 'on') { 'before' => -$days, 'after' => $days, default => 0 };
+            $offset = match ($cfg['when'] ?? 'on') {
+                'before' => -$days, 'after' => $days, default => 0
+            };
             $target = $today->copy()->subDays($offset);
 
             // dates are matched as YYYY-MM-DD; "every year" ignores the year

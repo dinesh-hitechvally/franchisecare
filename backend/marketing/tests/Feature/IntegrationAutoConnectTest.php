@@ -102,6 +102,7 @@ class IntegrationAutoConnectTest extends TestCase
         $this->assertNull($list['woocommerce']['auto_connect']['callback_url']); // approved on its own page: nothing to register
         $this->assertNull($list['magento']['auto_connect']); // keys are pasted: no callback at all
     }
+
     public function test_the_help_shows_the_env_names_the_server_really_reads(): void
     {
         $list = collect($this->getJson('/api/integrations/providers', $this->h)->json())->keyBy('key');
@@ -119,6 +120,7 @@ class IntegrationAutoConnectTest extends TestCase
         $this->assertSame('STRIPE_CONNECT_SECRET_KEY', $list['stripe']['auto_connect']['env'][1]['name']);
         $this->assertSame([], $list['woocommerce']['auto_connect']['env']); // nothing to configure for the others
     }
+
     public function test_the_catalogue_says_what_each_permission_is_for(): void
     {
         $list = collect($this->getJson('/api/integrations/providers', $this->h)->json())->keyBy('key');

@@ -35,6 +35,7 @@ return new class extends Migration
 
             $table->index(['company_id', 'status']);
             $table->index(['campaign_id', 'status']);
+            $table->index('created_at'); // the nightly clean-up (data:prune) deletes by date
         });
     }
 

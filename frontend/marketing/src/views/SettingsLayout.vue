@@ -1,6 +1,10 @@
 <script setup>
-// The Settings hub: one place, a section list on the left, the section on the right.
-const GROUPS = [
+// The Settings hub: one place, a section list on the left, the section on the right. Admins see all of it; everyone else only their own account and activity.
+import { computed } from 'vue'
+import { useAuth } from '../stores/auth'
+
+const auth = useAuth()
+const ALL = [
   { title: 'Account', items: [['My account', '/settings/account', 'Your name, sign-in email and password']] },
   { title: 'Company', items: [
     ['Company profile', '/settings/company', 'Name, address, contact details, email footer'],
@@ -10,8 +14,10 @@ const GROUPS = [
   ] },
   { title: 'Team', items: [['Users', '/settings/users', 'Who can sign in to this company']] },
   { title: 'Developers', items: [['API keys', '/settings/api', 'Connect websites, Zapier and other systems']] },
-  { title: 'Security', items: [['My activity', '/settings/activity', 'Your own actions and changes']] },
+  { title: 'Security', items: [['Two-step verification', '/settings/two-factor', 'Authenticator app, email or SMS code at sign-in'], ['My activity', '/settings/activity', 'Your own actions and changes']] },
 ]
+const PERSONAL = ['Account', 'Security']
+const GROUPS = computed(() => (auth.isAdmin ? ALL : ALL.filter((g) => PERSONAL.includes(g.title))))
 </script>
 
 <template>

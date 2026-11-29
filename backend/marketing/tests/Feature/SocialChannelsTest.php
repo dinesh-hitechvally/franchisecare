@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\IntegrationSync;
 use App\Models\Person;
 use App\Models\SocialLog;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -58,7 +59,7 @@ class SocialChannelsTest extends TestCase
         $i = $this->whatsapp();
         $this->assertSame('whatsapp', $i['channel']);
         $this->assertSame('Acme +61 400 000 000', $i['name']);
-        $this->assertSame(0, \App\Models\IntegrationSync::withoutGlobalScopes()->count()); // nothing to import
+        $this->assertSame(0, IntegrationSync::withoutGlobalScopes()->count()); // nothing to import
     }
 
     public function test_a_whatsapp_campaign_needs_a_connected_account_and_sends_the_text_through_the_template(): void

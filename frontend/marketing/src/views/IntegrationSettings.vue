@@ -86,6 +86,22 @@ async function checkPermissions(silent = false) {
 const STATE_TEXT = { given: 'Given', missing: 'Not given', unknown: 'Not known' }
 const forText = (dirs) => (dirs.length === 2 ? 'importing and sending' : dirs[0] === 'send' ? 'sending' : 'importing')
 
+// Instant updates: the platform sends events to our address, and the signing secret it gives proves they are genuine.
+const hook = reactive({ secret: '', saving: false })
+async function copyHook() {
+  try { await navigator.clipboard.writeText(conn.value.webhook_url); msg.value = 'Address copied.' } catch { error.value = 'Could not copy. Select the address and copy it.' }
+}
+async function saveHookSecret() {
+  hook.saving = true
+  error.value = msg.value = ''
+  try {
+    await api.put(`/integrations/${conn.value.id}/webhook-secret`, { secret: hook.secret.trim() })
+    hook.secret = ''
+    await load()
+    msg.value = 'Signing secret saved. Instant updates are on.'
+  } catch (e) { error.value = errorMessage(e) } finally { hook.saving = false }
+}
+
 function fill() {
   const c = conn.value, p = provider.value
   Object.assign(form, {
@@ -337,6 +353,25 @@ onMounted(async () => {
 
         <h3>Keys and addresses</h3>
         <p class="plain">This integration is already connected, so its keys are not shown. To use different ones, disconnect it and connect again from <router-link to="/integrations">Integrations</router-link>. People already imported stay in People.</p>
+      </aside>
+
+      <aside v-if="provider.webhooks && conn.webhook_url" class="side card">
+        <h3>Instant updates</h3>
+        <p class="plain">{{ provider.label }} can tell this app the moment something happens: new customers appear in People at once, and each payment is recorded as a purchase and can start a workflow (<i>Person makes a purchase</i>, <i>Person makes their first purchase</i>).</p>
+        <ol class="steps">
+          <li>In {{ provider.label }}, add a webhook endpoint with this address and these events: <small class="plain">{{ provider.webhooks.events.join(', ') }}</small>.</li>
+          <li>Paste the signing secret it shows (starts with <code>whsec_</code>) below.</li>
+        </ol>
+        <div class="field"><label>Address</label><input :value="conn.webhook_url" readonly @focus="$event.target.select()" /></div>
+        <p class="checkrow"><button type="button" class="btn ghost sm" @click="copyHook">Copy address</button></p>
+        <form class="field" @submit.prevent="saveHookSecret">
+          <label>Signing secret <small v-if="conn.webhook_ready" class="plain">Saved. Paste a new one to replace it.</small></label>
+          <input v-model="hook.secret" type="password" autocomplete="off" placeholder="whsec_…" />
+          <p class="checkrow"><button class="btn sm" :disabled="hook.saving || !hook.secret.trim()">{{ hook.saving ? 'Saving…' : 'Save secret' }}</button></p>
+        </form>
+        <p v-if="conn.webhook_ready" class="plain"><b>{{ conn.settings?.last_webhook_at ? 'Last event ' + $dt(conn.settings.last_webhook_at) : 'Ready. No event received yet.' }}</b></p>
+        <p v-else class="note warn">Not ready: events are refused until the secret is saved.</p>
+        <p class="plain">This server must be reachable from the internet for {{ provider.label }} to deliver events.</p>
       </aside>
 
       <aside v-if="!messaging" class="side card perm">

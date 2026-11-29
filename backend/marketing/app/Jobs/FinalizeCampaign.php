@@ -3,6 +3,8 @@
 namespace App\Jobs;
 
 use App\Models\Campaign;
+use App\Services\History;
+use App\Services\WebhookDispatcher;
 
 class FinalizeCampaign
 {
@@ -29,9 +31,9 @@ class FinalizeCampaign
 
         if ($changed) {
             $c = Campaign::withoutGlobalScope('company')->find($campaignId);
-            \App\Services\History::record('updated', $c, ['status', 'completed_at']); // plain query above: record the change here
+            History::record('updated', $c, ['status', 'completed_at']); // plain query above: record the change here
             $count = fn ($s) => $logs()->where('status', $s)->count();
-            \App\Services\WebhookDispatcher::dispatch($c->company_id, 'campaign.sent', [
+            WebhookDispatcher::dispatch($c->company_id, 'campaign.sent', [
                 'id' => $c->id, 'name' => $c->name, 'type' => $c->type, 'status' => $c->status,
                 'sent' => $count('SENT'), 'failed' => $count('FAILED'), 'skipped' => $count('SKIPPED') + (int) $c->audience_skipped, 'logged' => $count('LOGGED'),
             ]);

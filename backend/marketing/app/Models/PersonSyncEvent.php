@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Casts\Upper;
 use App\Models\Concerns\BelongsToCompany;
 use Illuminate\Database\Eloquent\Model;
 
@@ -18,7 +19,7 @@ class PersonSyncEvent extends Model
 
     protected function casts(): array
     {
-        return ['direction' => \App\Casts\Upper::class, 'action' => \App\Casts\Upper::class];
+        return ['direction' => Upper::class, 'action' => Upper::class];
     }
 
     public function getPlatformLabelAttribute(): string

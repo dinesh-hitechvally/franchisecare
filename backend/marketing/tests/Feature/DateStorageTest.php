@@ -78,6 +78,7 @@ class DateStorageTest extends TestCase
         $this->artisan('campaigns:dispatch-scheduled')->assertSuccessful();
         $this->assertContains(DB::table('campaigns')->where('id', $id)->value('status'), ['SENDING', 'SENT']); // 09:00 UTC: gone
     }
+
     public function test_sent_opened_and_click_times_are_all_saved_as_utc(): void
     {
         $h = $this->owner();

@@ -86,6 +86,7 @@ class LandingPageTest extends TestCase
         $this->assertStringNotContainsString('<script>alert(1)', $res->getContent());
         $this->assertStringContainsString("script-src 'nonce-", $res->headers->get('Content-Security-Policy')); // and CSP blocks any injected script anyway
     }
+
     public function test_a_page_can_show_different_forms_and_the_same_form_more_than_once(): void
     {
         $h = $this->owner();

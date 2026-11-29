@@ -100,7 +100,9 @@ class PipedriveProvider extends ApiProvider
         foreach ($body['data'] ?? [] as $p) {
             $customers[] = $this->customer(
                 $p['id'] ?? '', $this->firstOf($p['email'] ?? [], 'value'), $p['first_name'] ?? null, $p['last_name'] ?? null, $this->firstOf($p['phone'] ?? [], 'value'),
-                match ($p['marketing_status'] ?? null) { 'subscribed' => 'subscribed', 'unsubscribed' => 'unsubscribed', 'no_consent' => 'none', default => null },
+                match ($p['marketing_status'] ?? null) {
+                    'subscribed' => 'subscribed', 'unsubscribed' => 'unsubscribed', 'no_consent' => 'none', default => null
+                },
             );
         }
         $page = $body['additional_data']['pagination'] ?? [];

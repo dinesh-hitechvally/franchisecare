@@ -18,7 +18,7 @@ curl "http://localhost:8000/api/people?per_page=5" -H "Accept: application/json"
   <ul>
     <li><code>GET /api/me</code> returns the signed-in user and company. <code>POST /api/logout</code> revokes the token. A login token does not expire by itself.</li>
     <li><code>register</code> and <code>login</code> are limited to 10 requests a minute.</li>
-    <li>A login email belongs to exactly one company. Every user of a company has full access to it; there are no roles.</li>
+    <li>A login email belongs to exactly one company. Every user has a role: <code>viewer</code> (read only), <code>editor</code> (works with content), <code>admin</code> (also settings, connections, webhooks, API keys and users) or <code>owner</code>. A request a role may not make is answered <code>403</code>. A sign-in token lasts 30 days (<code>SANCTUM_LOGIN_DAYS</code>); API keys do not expire. The dashboard API allows 600 requests a minute per person (<code>API_RATE_LIMIT</code>); exports 20, and sign-in 5 tries a minute per email.</li>
   </ul>
 
   <h3 id="envelope">Response format</h3>

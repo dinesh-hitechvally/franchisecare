@@ -23,6 +23,11 @@ class PersonSource extends Model
         return ['first_seen_at' => 'datetime', 'last_synced_at' => 'datetime'];
     }
 
+    public function person()
+    {
+        return $this->belongsTo(Person::class)->withTrashed();
+    }
+
     public function getPlatformLabelAttribute(): string
     {
         return self::labelFor((string) $this->platform);

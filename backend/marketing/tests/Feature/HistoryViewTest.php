@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\Campaign;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -66,6 +67,7 @@ class HistoryViewTest extends TestCase
 
         $names = function (array $headers, string $q) {
             $this->app['auth']->forgetGuards(); // the second login above would otherwise stay the signed-in person
+
             return collect($this->getJson('/api/history?'.$q, $headers)->assertOk()->json('data'))->pluck('record_label')->sort()->values()->all();
         };
         $this->assertSame(['Spring', 'Summer'], $names($h, 'type=landing_page&all=1')); // the whole team's pages
@@ -111,7 +113,7 @@ class HistoryViewTest extends TestCase
 
         $this->getJson("/api/history/campaign/entry/{$copy['history_id']}", $h)->assertOk()->assertJsonPath('exists', true)->assertJsonPath('current_status', 'DRAFT');
 
-        \App\Models\Campaign::withoutGlobalScopes()->whereKey($id)->update(['status' => 'SENT']);
+        Campaign::withoutGlobalScopes()->whereKey($id)->update(['status' => 'SENT']);
         $this->getJson("/api/history/campaign/entry/{$copy['history_id']}", $h)->assertJsonPath('current_status', 'SENT'); // gone out: its editor stays closed
 
         // only a campaign has a status to report

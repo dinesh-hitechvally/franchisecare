@@ -2,6 +2,10 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Campaign;
+use App\Models\Form;
+use App\Models\LandingPage;
+use App\Models\Template;
 use App\Services\History;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -94,8 +98,8 @@ class HistoryController extends Controller
         return [
             'type' => $type, 'history_id' => $row->history_id, 'row_id' => $row->id,
             'exists' => $this->modelFor($type)::query()->whereKey($row->id)->exists(), // false once it has been deleted: there is no editor to open
-            'current_status' => $type === 'campaign' ? \App\Models\Campaign::query()->whereKey($row->id)->value('status') : null, // a campaign that has gone out can no longer be edited
- 'change_action' => strtolower($row->change_action), 'changed_at' => $row->changed_at, 'changed_by_name' => $row->changed_by_name,
+            'current_status' => $type === 'campaign' ? Campaign::query()->whereKey($row->id)->value('status') : null, // a campaign that has gone out can no longer be edited
+            'change_action' => strtolower($row->change_action), 'changed_at' => $row->changed_at, 'changed_by_name' => $row->changed_by_name,
             'data' => $this->content($type, $row),
         ];
     }
@@ -118,10 +122,10 @@ class HistoryController extends Controller
     protected function modelFor(string $type): string
     {
         return match ($type) {
-            'template' => \App\Models\Template::class,
-            'campaign' => \App\Models\Campaign::class,
-            'landing_page' => \App\Models\LandingPage::class,
-            'form' => \App\Models\Form::class,
+            'template' => Template::class,
+            'campaign' => Campaign::class,
+            'landing_page' => LandingPage::class,
+            'form' => Form::class,
         };
     }
 

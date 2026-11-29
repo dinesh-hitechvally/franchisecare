@@ -2,8 +2,8 @@
 
 namespace Database\Seeders;
 
-use App\Models\PeopleList;
 use App\Models\Form;
+use App\Models\PeopleList;
 use App\Models\Tag;
 use Illuminate\Support\Str;
 

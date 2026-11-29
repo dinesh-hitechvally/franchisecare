@@ -50,7 +50,13 @@ return [
     |
     */
 
-    'expiration' => null,
+    'expiration' => null, // not used: a sign-in token gets its own expiry (login_days below), and API keys are meant to last until they are deleted
+
+    /*
+    | Days a sign-in lasts before the person must sign in again.
+    */
+
+    'login_days' => (int) env('SANCTUM_LOGIN_DAYS', 30),
 
     /*
     |--------------------------------------------------------------------------

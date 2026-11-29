@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers;
 
-use App\Support\ApiResponse;
 use App\Services\CompanyMailer;
 use App\Services\MailOAuth;
 use App\Services\MailSettings;
@@ -13,6 +12,7 @@ use App\Services\Sms\SmsManager;
 use App\Services\Sms\SmsProviders;
 use App\Services\SmsSettings;
 use App\Services\UrlGuard;
+use App\Support\ApiResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 use Throwable;
@@ -271,7 +271,7 @@ class ConfigController extends Controller
     protected function emailPayload($company): array
     {
         return $company->only('from_name', 'from_email', 'reply_to', 'address') + [
-            'per_minute' => \App\Services\SendLog::perMinute($company), // campaign sending speed
+            'per_minute' => SendLog::perMinute($company), // campaign sending speed
             'active' => MailSettings::activeKey($company),
             'default_ready' => config('mail.default') !== 'log' || ServerMail::ready(), // false: no mail program on this server, so Default cannot send
             'default_via' => config('mail.default') !== 'log' ? "the platform's mail server (".config('mail.default').')' : ServerMail::name(),

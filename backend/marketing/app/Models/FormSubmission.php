@@ -3,20 +3,19 @@
 namespace App\Models;
 
 use App\Models\Concerns\Auditable;
-use Illuminate\Database\Eloquent\SoftDeletes;
 use App\Models\Concerns\BelongsToCompany;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 /** One filled-in form: kept so person-style forms have an inbox, not just a person record. */
 class FormSubmission extends Model
 {
-    use BelongsToCompany, SoftDeletes, Auditable;
+    use Auditable, BelongsToCompany, SoftDeletes;
 
     public function auditLabel(): string
     {
         return 'Submission to '.(Form::withoutGlobalScopes()->whereKey($this->form_id)->value('name') ?? 'form #'.$this->form_id);
     }
-
 
     const UPDATED_AT = null;
 

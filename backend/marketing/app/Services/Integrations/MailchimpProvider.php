@@ -4,6 +4,7 @@ namespace App\Services\Integrations;
 
 use App\Models\Integration;
 use Carbon\CarbonInterface;
+use Illuminate\Support\Facades\Http;
 
 /** Mailchimp audiences: every member of one audience, or of all of them. */
 class MailchimpProvider extends Provider
@@ -55,7 +56,7 @@ class MailchimpProvider extends Provider
     /** Mailchimp's OAuth token works as an API key once the data centre of the account is appended to it. */
     public function oauthConnect(Integration $integration, array $tokens, array $input): void
     {
-        $meta = \Illuminate\Support\Facades\Http::timeout(30)->acceptJson()->withHeaders(['Authorization' => 'OAuth '.$tokens['access_token']])->get('https://login.mailchimp.com/oauth2/metadata')->json() ?? [];
+        $meta = Http::timeout(30)->acceptJson()->withHeaders(['Authorization' => 'OAuth '.$tokens['access_token']])->get('https://login.mailchimp.com/oauth2/metadata')->json() ?? [];
         $dc = (string) ($meta['dc'] ?? '');
         if (! preg_match('~^[a-z]{2}\d{1,3}$~i', $dc)) {
             throw new IntegrationException('Mailchimp did not say which data centre your account is on. Please try again.');

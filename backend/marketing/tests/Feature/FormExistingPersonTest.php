@@ -2,8 +2,9 @@
 
 namespace Tests\Feature;
 
-use App\Models\Person;
+use App\Models\Company;
 use App\Models\FormSubmission;
+use App\Models\Person;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -70,7 +71,7 @@ class FormExistingPersonTest extends TestCase
     public function test_a_form_that_does_not_save_people_never_says_they_existed(): void
     {
         $slug = $this->form(['save_person' => false, 'existing_message' => 'Welcome back.']);
-        Person::withoutGlobalScopes()->forceCreate(['company_id' => (int) \App\Models\Company::value('id'), 'email' => 'ann@x.com', 'unsubscribe_token' => str_repeat('a', 40), 'is_subscribed' => true]);
+        Person::withoutGlobalScopes()->forceCreate(['company_id' => (int) Company::value('id'), 'email' => 'ann@x.com', 'unsubscribe_token' => str_repeat('a', 40), 'is_subscribed' => true]);
 
         $answer = $this->submit($slug, 'ann@x.com');
         $this->assertSame(['Thanks for joining!', false], [$answer['message'], $answer['existing']]);

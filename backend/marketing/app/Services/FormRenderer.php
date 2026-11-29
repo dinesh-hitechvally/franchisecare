@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Models\Company;
 use App\Models\Form;
 
 /**
@@ -81,7 +82,7 @@ class FormRenderer
     {
         $slug = self::e($form->slug);
         // a form with the push tick box needs the company's public site key, to register the visitor's browser
-        $pushKey = collect($form->builderFields())->contains('type', FormFields::PUSH) && ($company = \App\Models\Company::find($form->company_id)) ? PushSettings::siteKey($company) : '';
+        $pushKey = collect($form->builderFields())->contains('type', FormFields::PUSH) && ($company = Company::find($form->company_id)) ? PushSettings::siteKey($company) : '';
 
         return self::markup($form, $suffix).self::script($nonce, $suffix, $slug, $pushKey);
     }
@@ -210,13 +211,13 @@ JS;
         $font = FormFields::FONTS[$s['font']];
 
         return ".fc-form{max-width:{$s['width']}px;margin:0 auto;font-family:{$font};color:{$s['text']}}"
-            .".fc-row{display:flex;flex-wrap:wrap;column-gap:14px}.fc-f{position:relative;box-sizing:border-box;width:100%;min-width:0}.fc-w-two_thirds{width:calc(66.667% - 4.667px)}.fc-w-half{width:calc(50% - 7px)}.fc-w-third{width:calc(33.333% - 9.333px)}.fc-w-quarter{width:calc(25% - 10.5px)}@media(max-width:480px){.fc-f{width:100%!important}}.fc-form .fc-title{margin:0 0 6px;font-size:24px;line-height:1.25;font-weight:700;letter-spacing:0}.fc-form .fc-desc{margin:0 0 18px;opacity:.75;font-size:15px;line-height:1.5;max-width:none}.fc-form .fc-h{margin:18px 0 8px;font-size:18px;line-height:1.3;font-weight:700;letter-spacing:0}.fc-form .fc-p{margin:0 0 14px;line-height:1.5}"
-            .".fc-form .fc-l{display:block;font-size:14px;margin-bottom:14px}.fc-form .fc-req{color:#d32f2f}"
+            .'.fc-row{display:flex;flex-wrap:wrap;column-gap:14px}.fc-f{position:relative;box-sizing:border-box;width:100%;min-width:0}.fc-w-two_thirds{width:calc(66.667% - 4.667px)}.fc-w-half{width:calc(50% - 7px)}.fc-w-third{width:calc(33.333% - 9.333px)}.fc-w-quarter{width:calc(25% - 10.5px)}@media(max-width:480px){.fc-f{width:100%!important}}.fc-form .fc-title{margin:0 0 6px;font-size:24px;line-height:1.25;font-weight:700;letter-spacing:0}.fc-form .fc-desc{margin:0 0 18px;opacity:.75;font-size:15px;line-height:1.5;max-width:none}.fc-form .fc-h{margin:18px 0 8px;font-size:18px;line-height:1.3;font-weight:700;letter-spacing:0}.fc-form .fc-p{margin:0 0 14px;line-height:1.5}'
+            .'.fc-form .fc-l{display:block;font-size:14px;margin-bottom:14px}.fc-form .fc-req{color:#d32f2f}'
             .".fc-form input:not([type=checkbox]):not([type=radio]),.fc-form select,.fc-form textarea{display:block;width:100%;box-sizing:border-box;margin-top:5px;padding:11px;border:1px solid #c9ccd3;border-radius:{$s['radius']}px;font:inherit;font-size:15px;color:inherit;background:#fff}"
             .".fc-form input:focus,.fc-form select:focus,.fc-form textarea:focus{outline:2px solid {$s['accent']}55;border-color:{$s['accent']}}"
-            .".fc-form .fc-fs{border:0;padding:0;margin:0 0 14px}.fc-form .fc-fs legend{font-size:14px;padding:0;margin-bottom:6px}"
+            .'.fc-form .fc-fs{border:0;padding:0;margin:0 0 14px}.fc-form .fc-fs legend{font-size:14px;padding:0;margin-bottom:6px}'
             .".fc-form .fc-opt{display:flex;gap:8px;align-items:flex-start;font-size:14px;margin-bottom:8px}.fc-form .fc-opt input{margin-top:3px;accent-color:{$s['accent']}}.fc-form .fc-chk{margin-bottom:14px}"
-            .".fc-form .fc-i{display:inline-flex;align-items:center;justify-content:center;width:15px;height:15px;margin-left:6px;border-radius:50%;border:1.5px solid currentColor;font:italic 700 10px/1 Georgia,serif;cursor:help;opacity:.7;vertical-align:middle;outline:0}.fc-form .fc-i:hover,.fc-form .fc-i:focus{opacity:1}.fc-form .fc-ib{display:none;position:absolute;left:0;right:0;top:100%;z-index:20;margin-top:2px;padding:9px 11px;border-radius:8px;background:#1f2937;color:#fff;font:400 12.5px/1.45 inherit;font-style:normal;text-align:left;white-space:normal;cursor:default;box-shadow:0 6px 18px rgba(0,0,0,.25)}.fc-form .fc-i:hover .fc-ib,.fc-form .fc-i:focus .fc-ib{display:block}.fc-form .fc-chkrow{display:flex;align-items:flex-start}.fc-form .fc-chkrow .fc-i{margin-top:2px}.fc-form .fc-help{display:block;margin:-8px 0 14px;font-size:12px;opacity:.65}.fc-form .fc-q{display:block;margin:2px 0 6px;font-size:18px;font-weight:700;letter-spacing:.05em}"
+            .'.fc-form .fc-i{display:inline-flex;align-items:center;justify-content:center;width:15px;height:15px;margin-left:6px;border-radius:50%;border:1.5px solid currentColor;font:italic 700 10px/1 Georgia,serif;cursor:help;opacity:.7;vertical-align:middle;outline:0}.fc-form .fc-i:hover,.fc-form .fc-i:focus{opacity:1}.fc-form .fc-ib{display:none;position:absolute;left:0;right:0;top:100%;z-index:20;margin-top:2px;padding:9px 11px;border-radius:8px;background:#1f2937;color:#fff;font:400 12.5px/1.45 inherit;font-style:normal;text-align:left;white-space:normal;cursor:default;box-shadow:0 6px 18px rgba(0,0,0,.25)}.fc-form .fc-i:hover .fc-ib,.fc-form .fc-i:focus .fc-ib{display:block}.fc-form .fc-chkrow{display:flex;align-items:flex-start}.fc-form .fc-chkrow .fc-i{margin-top:2px}.fc-form .fc-help{display:block;margin:-8px 0 14px;font-size:12px;opacity:.65}.fc-form .fc-q{display:block;margin:2px 0 6px;font-size:18px;font-weight:700;letter-spacing:.05em}'
             .".fc-form button{width:100%;padding:13px;border:0;border-radius:{$s['radius']}px;background:{$s['accent']};color:{$s['btnText']};font:inherit;font-size:16px;font-weight:700;cursor:pointer}"
             .'.fc-hp{position:absolute!important;left:-9999px!important;width:1px!important;height:1px!important;opacity:0}'
             .'.fc-form button:disabled{opacity:.65;cursor:wait}'
@@ -234,7 +235,7 @@ JS;
         $title = self::e($form->title ?: $form->name);
 
         return '<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'.$title.'</title>'
-            ."<style>body{margin:0;background:{$s['pageBg']};padding:32px 16px}.card{background:{$s['cardBg']};border-radius:{$s['radius']}px;padding:28px;max-width:".($s['width'] + 56)."px;margin:0 auto;box-shadow:0 2px 8px rgba(0,0,0,.1)}".self::css($s).'</style></head>'
+            ."<style>body{margin:0;background:{$s['pageBg']};padding:32px 16px}.card{background:{$s['cardBg']};border-radius:{$s['radius']}px;padding:28px;max-width:".($s['width'] + 56).'px;margin:0 auto;box-shadow:0 2px 8px rgba(0,0,0,.1)}'.self::css($s).'</style></head>'
             .'<body><div class="card">'.self::fragment($form, $nonce).'</div></body></html>';
     }
 }

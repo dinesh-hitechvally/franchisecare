@@ -2,22 +2,23 @@
 
 namespace App\Models;
 
+use App\Casts\Upper;
 use App\Models\Concerns\Auditable;
-use Illuminate\Database\Eloquent\SoftDeletes;
 use App\Models\Concerns\BelongsToCompany;
 use App\Services\FormFields;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Form extends Model
 {
-    use BelongsToCompany, SoftDeletes, Auditable;
+    use Auditable, BelongsToCompany, SoftDeletes;
 
     protected $guarded = ['id', 'company_id', 'slug', 'views', 'submissions'];
 
     protected function casts(): array
     {
         return [
-            'type' => \App\Casts\Upper::class,
+            'type' => Upper::class,
             'fields' => 'array', 'style' => 'array', 'list_ids' => 'array', 'tag_ids' => 'array', 'notify_emails' => 'array',
             'active' => 'boolean', 'save_person' => 'boolean', 'subscribe' => 'boolean', 'autoreply' => 'boolean', 'autoreply_attachments' => 'array',
         ];

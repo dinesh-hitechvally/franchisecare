@@ -2,7 +2,7 @@
 import { reactive, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { useAuth } from '../stores/auth'
-import { errorMessage } from '../api'
+import api, { errorMessage } from '../api'
 
 const auth = useAuth()
 const router = useRouter()
@@ -12,11 +12,44 @@ const busy = ref(false)
 const showPass = ref(false)
 const form = reactive({ company_name: '', name: '', email: '', password: '', password_confirmation: '' })
 
+// The second step: after a correct password, someone with two-step verification proves it with a code.
+const second = ref(null) // { challenge, methods: [{ type, label, hint }] } while a code is needed
+const way = ref('')      // TOTP | EMAIL | SMS | RECOVERY
+const code = ref('')
+const sentTo = ref([]) // the ways a code has been sent to (the server may already have sent one when the password was accepted)
+const remember = ref(true) // trust this browser for the time the person chose
+const notice = ref('')
+const chosen = () => second.value?.methods.find((m) => m.type === way.value)
+const needsSend = () => ['EMAIL', 'SMS'].includes(way.value)
+const isSent = () => sentTo.value.includes(way.value)
+
+function chooseWay(type) {
+  way.value = type
+  code.value = ''
+  error.value = notice.value = ''
+  if (isSent()) notice.value = 'We sent a code to ' + chosen()?.hint + '.'
+}
+
+function backToPassword() {
+  second.value = null
+  form.password = ''
+  error.value = notice.value = ''
+}
+
 async function submit() {
   busy.value = true
   error.value = ''
   try {
-    await (mode.value === 'login' ? auth.login(form) : auth.register(form))
+    if (mode.value === 'login') {
+      second.value = await auth.login(form)
+      if (second.value) {
+        sentTo.value = second.value.sent || []
+        chooseWay(second.value.preferred || second.value.methods[0].type)
+        return
+      }
+    } else {
+      await auth.register(form)
+    }
     router.push('/dashboard')
   } catch (e) {
     error.value = errorMessage(e)
@@ -24,12 +57,57 @@ async function submit() {
     busy.value = false
   }
 }
+
+async function sendCode() {
+  busy.value = true
+  error.value = notice.value = ''
+  try {
+    const { data } = await api.post('/two-factor/challenge/send', { challenge: second.value.challenge, method: way.value })
+    if (!isSent()) sentTo.value = [...sentTo.value, way.value]
+    notice.value = 'We sent a code to ' + data.hint + '.'
+  } catch (e) { error.value = errorMessage(e) } finally { busy.value = false }
+}
+
+async function verify() {
+  busy.value = true
+  error.value = ''
+  try {
+    await auth.verifyTwoFactor({ challenge: second.value.challenge, method: way.value, code: code.value.trim(), remember: remember.value && second.value.trust_days > 0 }, form.email)
+    router.push('/dashboard')
+  } catch (e) {
+    error.value = errorMessage(e)
+    if (e.response?.data?.errors?.challenge) backToPassword() // too many wrong codes or too long: start again
+  } finally { busy.value = false }
+}
 </script>
 
 <template>
   <div class="lg-page">
     <div class="lg-card">
-      <form class="lg-form" @submit.prevent="submit">
+      <form v-if="second" class="lg-form" @submit.prevent="verify">
+        <h1>Two-step verification</h1>
+        <div v-if="error" class="lg-err">{{ error }}</div>
+        <p v-if="notice" class="lg-note">{{ notice }}</p>
+
+        <p v-if="way === 'TOTP'" class="lg-note">Open your authenticator app and enter the 6-digit code for this account.</p>
+        <p v-else-if="way === 'RECOVERY'" class="lg-note">Enter one of the recovery codes you saved. Each works once.</p>
+        <p v-else-if="!isSent()" class="lg-note">We will send a code to {{ chosen()?.hint }}.</p>
+
+        <div v-if="needsSend() && !isSent()" class="lg-actions"><button type="button" class="lg-btn" :disabled="busy" @click="sendCode">Send code</button></div>
+        <template v-else>
+          <div class="lg-field"><input v-model="code" :placeholder="way === 'RECOVERY' ? 'xxxxx-xxxxx' : '6-digit code'" :inputmode="way === 'RECOVERY' ? 'text' : 'numeric'" autocomplete="one-time-code" autofocus required /></div>
+          <label v-if="second.trust_days > 0" class="lg-trust"><input v-model="remember" type="checkbox" /> Don't ask again on this browser for {{ second.trust_days === 1 ? 'a day' : second.trust_days + ' days' }}</label>
+          <div class="lg-actions"><button class="lg-btn" :disabled="busy">Verify</button><a v-if="needsSend()" href="#" class="lg-link" @click.prevent="sendCode">Send again</a></div>
+        </template>
+
+        <p class="lg-other">
+          <template v-for="m in second.methods" :key="m.type"><a v-if="m.type !== way" href="#" class="lg-link" @click.prevent="chooseWay(m.type)">Use {{ m.label.toLowerCase() }}</a><br v-if="m.type !== way" /></template>
+          <a v-if="way !== 'RECOVERY'" href="#" class="lg-link" @click.prevent="chooseWay('RECOVERY')">Use a recovery code</a><br />
+          <a href="#" class="lg-link" @click.prevent="backToPassword">Back to sign in</a>
+        </p>
+      </form>
+
+      <form v-else class="lg-form" @submit.prevent="submit">
         <h1>{{ mode === 'login' ? 'Login to Marketing' : 'Create your account' }}</h1>
         <div v-if="error" class="lg-err">{{ error }}</div>
 
@@ -46,6 +124,7 @@ async function submit() {
           </button>
         </div>
         <div v-if="mode === 'register'" class="lg-field"><input v-model="form.password_confirmation" type="password" placeholder="Confirm password" required /></div>
+        <p v-if="mode === 'login'" class="lg-forgot"><router-link to="/forgot-password" class="lg-link">Forgot your password?</router-link></p>
 
         <div class="lg-actions">
           <button class="lg-btn" :disabled="busy">{{ mode === 'login' ? 'Sign in' : 'Sign up' }}</button>
@@ -82,6 +161,10 @@ async function submit() {
 .lg-brand { flex: 1; background: #3f51b5; display: flex; align-items: center; justify-content: center; padding: 20px; }
 .lg-logo { color: #fff; font-size: 24px; font-weight: 700; text-align: center; line-height: 1.2; }
 .lg-logo span { display: block; font-size: 14px; font-weight: 400; opacity: .85; margin-top: 4px; letter-spacing: .12em; text-transform: uppercase; }
+.lg-forgot { margin: -14px 0 14px; }
+.lg-note { color: #4b5563; font-size: 13px; margin: -24px 0 16px; line-height: 1.4; }
+.lg-trust { display: flex; align-items: center; gap: 8px; font-size: 13px; color: #4b5563; margin: -6px 0 16px; }
+.lg-other { margin: 18px 0 0; font-size: 13px; line-height: 1.9; }
 .lg-foot { margin-top: 28px; font-size: 13px; color: #6b6b6b; }
 @media (max-width: 600px) { .lg-card { flex-direction: column-reverse; } .lg-brand { padding: 24px; } .lg-form { padding: 28px 24px; } }
 </style>

@@ -134,6 +134,7 @@ class StripeExportTest extends TestCase
         $this->postJson("/api/integrations/$id/sync", [], $this->h)->assertStatus(202);
         $this->assertSame(1, $sent()); // only the one who changed
     }
+
     public function test_stripe_permissions_are_checked_with_a_request_that_can_never_create_a_customer(): void
     {
         $this->fakeStripe();
@@ -150,6 +151,7 @@ class StripeExportTest extends TestCase
         $check()->assertOk();
         $this->assertSame([], Integration::withoutGlobalScopes()->sole()->settings['granted_scopes']);
     }
+
     public function test_the_connection_counts_each_person_sent_once(): void
     {
         $this->person('a@example.com');
@@ -162,9 +164,10 @@ class StripeExportTest extends TestCase
         $this->assertSame(2, $count());
 
         $this->postJson("/api/integrations/$id/sync", ['full' => true], $this->h)->assertStatus(202); // everyone is sent again
-        $this->assertSame(4, IntegrationSync::withoutGlobalScope('company')->sum('exported')); // four sends in all...
+        $this->assertSame(4, (int) IntegrationSync::withoutGlobalScope('company')->sum('exported')); // four sends in all...
         $this->assertSame(2, $count()); // ...to two people
     }
+
     public function test_an_existing_customer_is_only_completed_never_overwritten(): void
     {
         $this->person('old@example.com', ['first_name' => 'Ola', 'last_name' => 'New', 'phone' => '+61999', 'is_subscribed' => false]);

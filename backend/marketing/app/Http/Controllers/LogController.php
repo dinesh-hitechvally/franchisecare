@@ -3,9 +3,9 @@
 namespace App\Http\Controllers;
 
 use App\Models\Campaign;
-use App\Models\Person;
-use App\Models\PeopleList;
 use App\Models\EmailLog;
+use App\Models\PeopleList;
+use App\Models\Person;
 use App\Models\PushLog;
 use App\Models\SmsLog;
 use App\Models\SocialLog;

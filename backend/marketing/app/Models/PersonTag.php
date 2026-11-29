@@ -16,7 +16,6 @@ class PersonTag extends Pivot
 
     public $timestamps = false;
 
-
     public function auditCompanyId(): ?int
     {
         return Person::withoutGlobalScopes()->whereKey($this->person_id)->value('company_id');

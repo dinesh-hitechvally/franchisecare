@@ -15,6 +15,13 @@ return new class extends Migration
             $table->string('email');
             $table->string('phone', 40)->nullable();
             $table->string('job_title', 120)->nullable();
+            // App\Enums\Role, lowest first: a viewer only looks, an editor changes content, an admin also manages settings and people, the owner cannot be removed
+            $table->enum('role', ['VIEWER', 'EDITOR', 'ADMIN', 'OWNER'])->default('ADMIN');
+            // App\Enums\TwoFactorFrequency: how often a trusted browser is asked for a code once two-step verification is on
+            $table->enum('two_factor_frequency', ['ALWAYS', 'DAILY', 'WEEKLY', 'MONTHLY'])->default('ALWAYS');
+            // App\Enums\TwoFactorType / TwoFactorDelivery: the way shown first at sign-in, and whether the code goes only there or to every email / SMS way
+            $table->enum('two_factor_preferred', ['TOTP', 'EMAIL', 'SMS'])->nullable();
+            $table->enum('two_factor_delivery', ['PREFERRED', 'ALL'])->default('PREFERRED');
             $table->dateTime('email_verified_at')->nullable();
             $table->string('password');
             $table->rememberToken();

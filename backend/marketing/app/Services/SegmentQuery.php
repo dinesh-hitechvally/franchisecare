@@ -26,6 +26,9 @@ class SegmentQuery
         'source' => ['Source', 'source', ['equals']],
         'created' => ['Date added', 'date', ['after', 'before']],
         'opened_recently' => ['Opened an email in the last N days', 'days', ['yes', 'no']],
+        'purchased_recently' => ['Made a purchase in the last N days', 'days', ['yes', 'no']],
+        'purchase_count' => ['Number of purchases', 'number', ['at_least', 'at_most', 'equals']],
+        'total_spent' => ['Total spent (all purchases, in whole currency units)', 'money', ['at_least', 'less_than']],
     ];
 
     public static function query(array $rules, string $match, int $companyId): Builder
@@ -105,6 +108,21 @@ class SegmentQuery
                 $since = now()->subDays(max(1, (int) $v));
                 $sub = fn ($m) => $m->where('opened_at', '>=', $since);
                 $op === 'no' ? $q->{$doesnt}('emailLogs', $sub) : $q->{$has}('emailLogs', $sub);
+                break;
+            case 'purchased_recently':
+                $since = now()->subDays(max(1, (int) $v));
+                $sub = fn ($m) => $m->where('purchased_at', '>=', $since);
+                $op === 'no' ? $q->{$doesnt}('purchases', $sub) : $q->{$has}('purchases', $sub);
+                break;
+            case 'purchase_count':
+                $sql = '(select count(*) from person_purchases where person_purchases.person_id = people.id) '.match ($op) {
+                    'at_most' => '<=', 'equals' => '=', default => '>='
+                }.' ?';
+                $q->whereRaw($sql, [max(0, (int) $v)], $bool);
+                break;
+            case 'total_spent': // stored in cents; mixed currencies are added together as they are
+                $sql = '(select coalesce(sum(amount), 0) from person_purchases where person_purchases.person_id = people.id) '.($op === 'less_than' ? '<' : '>=').' ?';
+                $q->whereRaw($sql, [(int) round(max(0, (float) $v) * 100)], $bool);
                 break;
         }
     }

@@ -49,7 +49,7 @@ class PagePushBlockTest extends TestCase
         preg_match("/script-src 'nonce-([^']+)'/", $res->headers->get('Content-Security-Policy'), $m);
         $res->assertSee('<script nonce="'.$m[1].'">', false); // the page's own policy lets it run
         $this->assertStringContainsString("worker-src 'self'", $res->headers->get('Content-Security-Policy'));
-        $res->assertDontSee('email', false) ; // no email is asked for or sent
+        $res->assertDontSee('email', false); // no email is asked for or sent
     }
 
     public function test_several_blocks_share_one_script_and_a_page_without_the_block_has_none(): void
@@ -71,12 +71,12 @@ class PagePushBlockTest extends TestCase
     public function test_the_notification_stays_where_it_is_placed_and_explains_what_it_cannot_do(): void
     {
         $script = $this->get('/p/'.$this->page(self::CARD.'<!--fc-push-->'))->getContent();
-        $this->assertStringNotContainsString("showSoon", $script);                          // nothing slides in or floats: the box is part of the page
-        $this->assertStringNotContainsString("data-pos", $script);
+        $this->assertStringNotContainsString('showSoon', $script);                          // nothing slides in or floats: the box is part of the page
+        $this->assertStringNotContainsString('data-pos', $script);
         $this->assertStringContainsString("Notification.permission==='denied'", $script);   // blocked notifications are explained in the box
-        $this->assertStringContainsString("This browser cannot receive notifications.", $script);
-        $this->assertStringContainsString("localStorage.setItem(LATER", $script);          // closing a push notification is remembered for a week
-        $this->assertStringContainsString("if(dismissed()){hide();return}", $script);
+        $this->assertStringContainsString('This browser cannot receive notifications.', $script);
+        $this->assertStringContainsString('localStorage.setItem(LATER', $script);          // closing a push notification is remembered for a week
+        $this->assertStringContainsString('if(dismissed()){hide();return}', $script);
     }
 
     public function test_normal_notifications_get_the_same_script_and_can_hide_themselves(): void
@@ -84,7 +84,7 @@ class PagePushBlockTest extends TestCase
         $note = '<div class="pn fc-note" data-pos="br" data-secs="5"><button type="button" class="pn-x">x</button></div>';
         $script = $this->get('/p/'.$this->page($note.'<!--fc-push-->'))->getContent();
 
-        $this->assertStringContainsString(".fc-push,.fc-note", $script);       // one script wires both kinds
+        $this->assertStringContainsString('.fc-push,.fc-note', $script);       // one script wires both kinds
         $this->assertStringContainsString("getAttribute('data-secs')", $script); // a normal notification can hide itself
         $this->assertStringContainsString("querySelector('.pn-x')", $script);    // and has a close button
     }
@@ -93,9 +93,9 @@ class PagePushBlockTest extends TestCase
     {
         $script = $this->get('/p/'.$this->page(self::CARD.'<!--fc-push-->'))->getContent();
         $this->assertStringContainsString("'.fc-push-off'", $script);                   // the turn-off button
-        $this->assertStringContainsString("/api/push/unsubscribe", $script);            // the server switches the device off (and records it in the device history)
-        $this->assertStringContainsString("sub.unsubscribe()", $script);                // and the browser forgets the subscription
-        $this->assertStringContainsString("show(btn,!isOn);show(off,isOn)", $script);   // allow and turn-off swap places
+        $this->assertStringContainsString('/api/push/unsubscribe', $script);            // the server switches the device off (and records it in the device history)
+        $this->assertStringContainsString('sub.unsubscribe()', $script);                // and the browser forgets the subscription
+        $this->assertStringContainsString('show(btn,!isOn);show(off,isOn)', $script);   // allow and turn-off swap places
         $this->assertStringContainsString("'.fc-close-btn'", $script);                  // a button whose action is "close"
     }
 

@@ -5,6 +5,7 @@ namespace App\Console\Commands;
 use App\Models;
 use App\Services\History;
 use Illuminate\Console\Command;
+use Illuminate\Database\Eloquent\Relations\Pivot;
 use Illuminate\Support\Facades\DB;
 
 /** Gives rows that existed before history was switched on a first copy ("baseline"), so every row has a history. */
@@ -42,7 +43,7 @@ class BackfillHistory extends Command
     {
         foreach (self::MODELS as $table => $class) {
             $hist = History::historyTable($table);
-            $pivot = is_subclass_of($class, \Illuminate\Database\Eloquent\Relations\Pivot::class);
+            $pivot = is_subclass_of($class, Pivot::class);
             $n = 0;
 
             DB::table($table)->orderBy($pivot ? DB::raw('1') : 'id')->get()->each(function ($row) use ($class, $hist, $pivot, &$n) {

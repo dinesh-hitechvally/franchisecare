@@ -4,9 +4,9 @@ namespace Tests\Feature;
 
 use App\Http\Controllers\ConfigController;
 use App\Models\Company;
+use App\Models\Person;
 use App\Services\CompanyMailer;
 use App\Services\MailSettings;
-use App\Models\Person;
 use App\Services\MessageRenderer;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -36,12 +36,12 @@ class SettingsTest extends TestCase
         $this->getJson('/api/settings', $h)->assertJsonPath('profile.phone', '+61 2 1234 5678');
         $this->putJson('/api/settings', ['name' => 'Acme Co', 'profile' => ['website' => 'javascript:alert(1)']], $h)->assertStatus(422);
 
-        $company = \App\Models\Company::first();
+        $company = Company::first();
         $vars = (new MessageRenderer)->vars($company, new Person(['first_name' => 'Ann']), 'email');
         $this->assertSame('+61 2 1234 5678', $vars['company_phone']);
         $this->assertSame('https://acme.test', $vars['company_website']);
         [, $html] = (new MessageRenderer)->renderEmail('s', '<p>Hi</p>', $company, new Person(['first_name' => 'Ann', 'email' => 'a@x.com']));
-            }
+    }
 
     public function test_a_person_can_update_their_own_account_but_needs_the_password_to_change_how_they_sign_in(): void
     {
@@ -65,6 +65,7 @@ class SettingsTest extends TestCase
         $h = $this->owner('second@x.com');
         $this->putJson('/api/account', ['name' => 'Two', 'email' => 'first@x.com', 'current_password' => 'password123'], $h)->assertStatus(422)->assertJsonValidationErrors('email');
     }
+
     public function test_full_company_profile_feeds_the_email_footer_address_and_the_account_keeps_phone_and_title(): void
     {
         $h = $this->owner();
@@ -85,6 +86,7 @@ class SettingsTest extends TestCase
             ->assertOk()->assertJsonPath('user.job_title', 'Owner')->assertJsonPath('user.phone', '+61 400 000 000');
         $this->getJson('/api/me', $h)->assertJsonPath('user.phone', '+61 400 000 000');
     }
+
     public function test_every_service_can_be_connected_but_only_one_is_in_use(): void
     {
         $h = $this->owner();
@@ -135,6 +137,7 @@ class SettingsTest extends TestCase
         $this->getJson('/api/config/email/suggest?email=me@yahoo.com', $h)->assertOk()->assertJsonPath('preset', 'yahoo');
         $this->getJson('/api/config/email/suggest?email=nonsense', $h)->assertStatus(422);
     }
+
     public function test_a_failed_test_email_explains_what_to_do(): void
     {
         $h = $this->owner();

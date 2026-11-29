@@ -2,9 +2,11 @@
 
 namespace Tests\Feature;
 
-use App\Models\Person;
 use App\Models\EmailLog;
+use App\Models\Form;
+use App\Models\Person;
 use App\Services\FormFields;
+use App\Services\MessageRenderer;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -95,7 +97,7 @@ class FormBuilderTest extends TestCase
         $this->assertEquals(['company' => 'Acme', 'staff' => '12', 'start' => '2026-12-01', 'plan' => 'Pro', 'newsletter' => 'Yes', 'terms' => 'Yes'], $c->customMap());
 
         // answers are usable as merge tags
-        $vars = (new \App\Services\MessageRenderer)->vars($c->company, $c, 'email');
+        $vars = (new MessageRenderer)->vars($c->company, $c, 'email');
         $this->assertSame('Acme', $vars['company']);
         $this->assertSame('Pro', $vars['plan']);
 
@@ -149,7 +151,7 @@ class FormBuilderTest extends TestCase
         $h = $this->owner();
         $id = $this->postJson('/api/forms', ['name' => 'Old'], $h)->json('id');
         // simulate a legacy row: only {key,label,enabled,required}
-        \App\Models\Form::withoutGlobalScopes()->whereKey($id)->update(['fields' => json_encode([
+        Form::withoutGlobalScopes()->whereKey($id)->update(['fields' => json_encode([
             ['key' => 'first_name', 'label' => 'First name', 'enabled' => true, 'required' => false],
             ['key' => 'last_name', 'label' => 'Last name', 'enabled' => false, 'required' => false],
             ['key' => 'email', 'label' => 'Email', 'enabled' => true, 'required' => true],

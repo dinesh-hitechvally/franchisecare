@@ -2,16 +2,21 @@
 
 namespace App\Models;
 
+use App\Casts\Upper;
 use App\Models\Concerns\Auditable;
 use App\Models\Concerns\BelongsToCompany;
 use App\Services\Integrations\Providers;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
-/** A company's connection to an online platform. Its customers are imported as People. */
+/**
+ * A company's connection to an online platform. Its customers are imported as People.
+ *
+ * @property array<string, mixed>|null $secrets
+ */
 class Integration extends Model
 {
-    use BelongsToCompany, SoftDeletes, Auditable;
+    use Auditable, BelongsToCompany, SoftDeletes;
 
     /** How often a connection may sync by itself, in minutes (0 = only when asked). */
     public const SYNC_EVERY = [0, 15, 60, 360, 1440];
@@ -23,7 +28,7 @@ class Integration extends Model
 
     protected function casts(): array
     {
-        return ['status' => \App\Casts\Upper::class, 'secrets' => 'encrypted:array', 'settings' => 'array', 'last_synced_at' => 'datetime'];
+        return ['status' => Upper::class, 'secrets' => 'encrypted:array', 'settings' => 'array', 'last_synced_at' => 'datetime'];
     }
 
     public function auditLabel(): string

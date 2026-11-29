@@ -22,7 +22,7 @@ class CompanyMailer
             if (! ServerMail::ready()) {
                 throw new RuntimeException(ServerMail::command() === ''
                     ? "This server has no mail program configured (PHP's sendmail_path is empty), so Default cannot send. Set MAIL_SENDMAIL_PATH in .env, connect a mail service, or choose \"Log only\" to try things out."
-                    : "The server's mail program was not found (".ServerMail::binary()."), so Default cannot send. Fix MAIL_SENDMAIL_PATH in .env, connect a mail service, or choose \"Log only\" to try things out.");
+                    : "The server's mail program was not found (".ServerMail::binary().'), so Default cannot send. Fix MAIL_SENDMAIL_PATH in .env, connect a mail service, or choose "Log only" to try things out.');
             }
             $name = 'server_'.substr(md5(ServerMail::command()), 0, 8);
             config(["mail.mailers.{$name}" => ['transport' => 'sendmail', 'path' => ServerMail::command()]]);

@@ -1,0 +1,15 @@
+# Secret scanning (gitleaks), used by the CI workflow and, if installed, by `gitleaks detect`.
+# The default rules stay on; this only teaches it about text that looks like a key but is not one.
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Placeholders in documentation and fake keys in tests"
+paths = [
+    '''backend/marketing/tests/''',
+    '''(^|/)[^/]*\.md$''',
+]
+regexes = [
+    '''(sk|rk|pk)_(live|test)_(your|x{6,}|abcdef|second|another)''', # example text such as sk_live_your_secret_key
+    '''ca_your_client_id''',
+]

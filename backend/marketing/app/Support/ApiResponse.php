@@ -174,7 +174,7 @@ class ApiResponse
         if ($debug) {
             $res->setData($res->getData(true) + ['debug' => [
                 'exception' => $e::class, 'file' => $e->getFile(), 'line' => $e->getLine(),
-                'trace' => collect($e->getTrace())->take(8)->map(fn ($t) => ($t['file'] ?? '') . ':' . ($t['line'] ?? ''))->all(),
+                'trace' => collect($e->getTrace())->take(8)->map(fn ($t) => ($t['file'] ?? '').':'.($t['line'] ?? ''))->all(),
             ]]);
         }
 

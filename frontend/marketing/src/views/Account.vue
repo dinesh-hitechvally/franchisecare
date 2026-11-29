@@ -54,6 +54,8 @@ async function save() {
 
     <div class="row"><button class="btn" :disabled="busy">{{ busy ? 'Saving…' : 'Save changes' }}</button></div>
   </form>
+
+  <p class="note" style="margin-top: 18px">Protect your account with a second step at sign-in: <router-link to="/settings/two-factor">Two-step verification</router-link>.</p>
 </template>
 
 <style scoped>

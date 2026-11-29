@@ -3,12 +3,13 @@
 namespace App\Models;
 
 use App\Models\Concerns\Auditable;
-use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 class PersonFieldValue extends Model
 {
-    use SoftDeletes, Auditable;
+    use Auditable, SoftDeletes;
+
     public function auditCompanyId(): ?int
     {
         return Person::withoutGlobalScopes()->whereKey($this->person_id)->value('company_id');
@@ -21,7 +22,6 @@ class PersonFieldValue extends Model
 
         return ($c ? ($c->email ?: $c->phone ?: '#'.$c->id) : '#'.$this->person_id).' · '.($f?->label ?? 'field #'.$this->person_field_id);
     }
-
 
     protected $guarded = ['id'];
 

@@ -171,6 +171,7 @@ class PersonController extends Controller
         while (($row = fgetcsv($handle)) !== false) {
             if (count($row) !== count($header)) {
                 $skipped++;
+
                 continue;
             }
             $r = array_combine($header, array_map('trim', $row));
@@ -178,6 +179,7 @@ class PersonController extends Controller
             $phone = $r['phone'] ?? null ?: null;
             if (! $email && ! $phone) {
                 $skipped++;
+
                 continue;
             }
 

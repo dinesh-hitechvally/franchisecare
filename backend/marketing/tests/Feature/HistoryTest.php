@@ -118,6 +118,7 @@ class HistoryTest extends TestCase
         $this->deleteJson("/api/history/person/$id", [], $h2)->assertStatus(405);
         $this->putJson("/api/history/person/$id", [], $h2)->assertStatus(405);
     }
+
     public function test_the_activity_pages_show_only_the_signed_in_persons_own_entries(): void
     {
         $h = $this->owner();

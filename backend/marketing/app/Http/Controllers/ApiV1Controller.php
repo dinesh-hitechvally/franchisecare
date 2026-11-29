@@ -2,12 +2,15 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\PeopleList;
 use App\Models\Person;
 use App\Models\PersonField;
-use App\Models\PeopleList;
-use App\Services\FormFields;
+use App\Models\PushDevice;
 use App\Models\Tag;
 use App\Services\Automation;
+use App\Services\FormFields;
+use App\Services\PersonSources;
+use App\Services\Push\Devices;
 use App\Services\Subscriptions;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
@@ -41,7 +44,7 @@ class ApiV1Controller extends Controller
         } else {
             $person->update($fields);
         }
-        \App\Services\PersonSources::seen($person, 'api', ['created' => $created, 'changed' => ! $created && $person->wasChanged()]);
+        PersonSources::seen($person, 'api', ['created' => $created, 'changed' => ! $created && $person->wasChanged()]);
 
         // custom fields: define any that are new (as plain text), then save the answers
         $custom = [];
@@ -108,10 +111,10 @@ class ApiV1Controller extends Controller
         $company = $request->user()->company;
 
         $who = array_filter(['email' => $data['email'] ?? null, 'phone' => $data['phone'] ?? null, 'person_id' => $data['person_id'] ?? null]);
-        if ($request->boolean('create_person') && ! empty($data['email']) && ! \App\Services\Push\Devices::person($company, $who)) {
+        if ($request->boolean('create_person') && ! empty($data['email']) && ! Devices::person($company, $who)) {
             Person::create(['email' => Str::lower($data['email']), 'source' => 'api']);
         }
-        $device = \App\Services\Push\Devices::register($company, $data['platform'], $data['token'], null, $data['label'] ?? null, $who, null, $data['device_id'] ?? null);
+        $device = Devices::register($company, $data['platform'], $data['token'], null, $data['label'] ?? null, $who, null, $data['device_id'] ?? null);
 
         return response()->json(['id' => $device->id, 'linked' => (bool) $device->person_id], 201);
     }
@@ -120,7 +123,7 @@ class ApiV1Controller extends Controller
     public function pushDeviceRemove(Request $request)
     {
         $data = $request->validate(['token' => 'required|string|max:4096']);
-        \App\Models\PushDevice::where('token_hash', \App\Models\PushDevice::hashOf($data['token']))->get()->each(fn ($d) => $d->update(['status' => 'revoked'])); // one by one, so each is written to the device history
+        PushDevice::where('token_hash', PushDevice::hashOf($data['token']))->get()->each(fn ($d) => $d->update(['status' => 'revoked'])); // one by one, so each is written to the device history
 
         return response()->noContent();
     }

@@ -2,21 +2,21 @@
 
 namespace App\Jobs;
 
-use App\Models\Company;
 use App\Models\Campaign;
+use App\Models\Company;
 use App\Models\EmailLog;
+use App\Models\Integration;
 use App\Models\PushDevice;
 use App\Models\PushLog;
-use App\Models\Integration;
 use App\Models\SmsLog;
 use App\Models\SocialLog;
-use App\Services\Integrations\MessagingProvider;
-use App\Services\Integrations\Providers;
 use App\Services\Attachments;
 use App\Services\CompanyMailer;
-use App\Services\SendLog;
+use App\Services\Integrations\MessagingProvider;
+use App\Services\Integrations\Providers;
 use App\Services\MessageRenderer;
 use App\Services\Push\PushManager;
+use App\Services\SendLog;
 use App\Services\Sms\SmsManager;
 use App\Services\WebhookDispatcher;
 use Illuminate\Bus\Queueable;

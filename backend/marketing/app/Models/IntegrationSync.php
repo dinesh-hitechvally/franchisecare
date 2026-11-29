@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Casts\Upper;
 use App\Models\Concerns\BelongsToCompany;
 use Illuminate\Database\Eloquent\Model;
 
@@ -14,7 +15,7 @@ class IntegrationSync extends Model
 
     protected function casts(): array
     {
-        return ['trigger' => \App\Casts\Upper::class, 'status' => \App\Casts\Upper::class, 'full' => 'boolean', 'since' => 'datetime', 'started_at' => 'datetime', 'finished_at' => 'datetime'];
+        return ['trigger' => Upper::class, 'status' => Upper::class, 'full' => 'boolean', 'since' => 'datetime', 'started_at' => 'datetime', 'finished_at' => 'datetime'];
     }
 
     public function integration()

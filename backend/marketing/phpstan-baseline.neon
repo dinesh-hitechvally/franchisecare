@@ -1,0 +1,1219 @@
+parameters:
+	ignoreErrors:
+		-
+			message: '#^Relation ''workflow'' is not found in App\\Models\\WorkflowRun model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Console/Commands/ProcessAutomation.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Campaign\:\:\$clicked_count\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Http/Controllers/AnalyticsController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Campaign\:\:\$failed_count\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Http/Controllers/AnalyticsController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Campaign\:\:\$opened_count\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Http/Controllers/AnalyticsController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Campaign\:\:\$sent_count\.$#'
+			identifier: property.notFound
+			count: 6
+			path: app/Http/Controllers/AnalyticsController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Campaign\:\:\$skipped_count\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/AnalyticsController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\EmailLog\:\:\$label\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Http/Controllers/AnalyticsController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\SmsLog\:\:\$label\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Http/Controllers/AnalyticsController.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,App\\Models\\Campaign\>\:\:map\(\) contains unresolvable type\.$#'
+			identifier: argument.unresolvableType
+			count: 2
+			path: app/Http/Controllers/AnalyticsController.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Support\\Collection\<int,array\<string, mixed\>\>\:\:sortByDesc\(\) contains unresolvable type\.$#'
+			identifier: argument.unresolvableType
+			count: 2
+			path: app/Http/Controllers/AnalyticsController.php
+
+		-
+			message: '#^Relation ''emailLogs'' is not found in App\\Models\\Campaign model\.$#'
+			identifier: larastan.relationExistence
+			count: 2
+			path: app/Http/Controllers/AnalyticsController.php
+
+		-
+			message: '#^Relation ''smsLogs'' is not found in App\\Models\\Campaign model\.$#'
+			identifier: larastan.relationExistence
+			count: 2
+			path: app/Http/Controllers/AnalyticsController.php
+
+		-
+			message: '#^Relation ''lists'' is not found in App\\Models\\Person model\.$#'
+			identifier: larastan.relationExistence
+			count: 2
+			path: app/Http/Controllers/ApiV1Controller.php
+
+		-
+			message: '#^Relation ''tags'' is not found in App\\Models\\Person model\.$#'
+			identifier: larastan.relationExistence
+			count: 2
+			path: app/Http/Controllers/ApiV1Controller.php
+
+		-
+			message: '#^Call to an undefined method App\\Services\\Integrations\\Provider\:\:maxLength\(\)\.$#'
+			identifier: method.notFound
+			count: 3
+			path: app/Http/Controllers/CampaignController.php
+
+		-
+			message: '#^Cannot call method isFuture\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Http/Controllers/CampaignController.php
+
+		-
+			message: '#^Elseif condition is always false\.$#'
+			identifier: elseif.alwaysFalse
+			count: 1
+			path: app/Http/Controllers/CampaignController.php
+
+		-
+			message: '#^If condition is always false\.$#'
+			identifier: if.alwaysFalse
+			count: 1
+			path: app/Http/Controllers/CampaignController.php
+
+		-
+			message: '#^Parameter \#1 \$boolean of function abort_unless expects bool, App\\Models\\Integration\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/CampaignController.php
+
+		-
+			message: '#^Parameter \#1 \$list of static method App\\Services\\Attachments\:\:marker\(\) expects array\|null, string\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/CampaignController.php
+
+		-
+			message: '#^Relation ''list'' is not found in App\\Models\\Campaign model\.$#'
+			identifier: larastan.relationExistence
+			count: 2
+			path: app/Http/Controllers/CampaignController.php
+
+		-
+			message: '#^Relation ''person'' is not found in App\\Models\\PushDevice model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Http/Controllers/CampaignController.php
+
+		-
+			message: '#^Relation ''segment'' is not found in App\\Models\\Campaign model\.$#'
+			identifier: larastan.relationExistence
+			count: 2
+			path: app/Http/Controllers/CampaignController.php
+
+		-
+			message: '#^Relation ''tag'' is not found in App\\Models\\Campaign model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Http/Controllers/CampaignController.php
+
+		-
+			message: '#^Result of && is always false\.$#'
+			identifier: booleanAnd.alwaysFalse
+			count: 1
+			path: app/Http/Controllers/CampaignController.php
+
+		-
+			message: '#^Result of \|\| is always false\.$#'
+			identifier: booleanOr.alwaysFalse
+			count: 1
+			path: app/Http/Controllers/CampaignController.php
+
+		-
+			message: '#^Strict comparison using \!\=\= between ''EMAIL''\|''MESSENGER''\|''PUSH''\|''SMS''\|''WHATSAPP''\|''X'' and ''whatsapp'' will always evaluate to true\.$#'
+			identifier: notIdentical.alwaysTrue
+			count: 1
+			path: app/Http/Controllers/CampaignController.php
+
+		-
+			message: '#^Strict comparison using \=\=\= between ''EMAIL''\|''MESSENGER''\|''PUSH''\|''SMS''\|''WHATSAPP''\|''X'' and ''email'' will always evaluate to false\.$#'
+			identifier: identical.alwaysFalse
+			count: 2
+			path: app/Http/Controllers/CampaignController.php
+
+		-
+			message: '#^Strict comparison using \=\=\= between ''EMAIL''\|''MESSENGER''\|''PUSH''\|''SMS''\|''WHATSAPP''\|''X'' and ''push'' will always evaluate to false\.$#'
+			identifier: identical.alwaysFalse
+			count: 2
+			path: app/Http/Controllers/CampaignController.php
+
+		-
+			message: '#^Strict comparison using \=\=\= between ''EMAIL''\|''MESSENGER''\|''PUSH''\|''SMS''\|''WHATSAPP''\|''X'' and ''sms'' will always evaluate to false\.$#'
+			identifier: identical.alwaysFalse
+			count: 1
+			path: app/Http/Controllers/CampaignController.php
+
+		-
+			message: '#^Strict comparison using \=\=\= between ''EMAIL''\|''MESSENGER''\|''PUSH''\|''SMS''\|''WHATSAPP''\|''X'' and ''whatsapp'' will always evaluate to false\.$#'
+			identifier: identical.alwaysFalse
+			count: 2
+			path: app/Http/Controllers/CampaignController.php
+
+		-
+			message: '#^Strict comparison using \=\=\= between ''EMAIL''\|''MESSENGER''\|''PUSH''\|''SMS''\|''WHATSAPP''\|''X'' and ''x'' will always evaluate to false\.$#'
+			identifier: identical.alwaysFalse
+			count: 1
+			path: app/Http/Controllers/CampaignController.php
+
+		-
+			message: '#^Ternary operator condition is always false\.$#'
+			identifier: ternary.alwaysFalse
+			count: 3
+			path: app/Http/Controllers/CampaignController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Form\:\:\$company\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/FormController.php
+
+		-
+			message: '#^Parameter \#2 \$callback of function array_filter expects \(callable\(string\)\: bool\)\|null, ''strlen'' given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/FormController.php
+
+		-
+			message: '#^Strict comparison using \!\=\= between ''CHECKBOX''\|''DATE''\|''DROPDOWN''\|''NUMBER''\|''RADIO''\|''TEXT''\|''TEXTAREA'' and ''checkbox''\|''date''\|''dropdown''\|''number''\|''radio''\|''text''\|''textarea'' will always evaluate to true\.$#'
+			identifier: notIdentical.alwaysTrue
+			count: 1
+			path: app/Http/Controllers/FormController.php
+
+		-
+			message: '#^Parameter \#1 \$boolean of function abort_unless expects bool, App\\Models\\Company\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/FormEmbedController.php
+
+		-
+			message: '#^Parameter \#1 \$boolean of function abort_unless expects bool, App\\Models\\Form\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/FormEmbedController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\FormSubmission\:\:\$person\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/FormSubmissionController.php
+
+		-
+			message: '#^Argument of an invalid type string supplied for foreach, only iterables are supported\.$#'
+			identifier: foreach.nonIterable
+			count: 2
+			path: app/Http/Controllers/FormSubmissionController.php
+
+		-
+			message: '#^Relation ''form'' is not found in App\\Models\\FormSubmission model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Http/Controllers/FormSubmissionController.php
+
+		-
+			message: '#^Relation ''person'' is not found in App\\Models\\FormSubmission model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Http/Controllers/FormSubmissionController.php
+
+		-
+			message: '#^Match expression does not handle remaining value\: string$#'
+			identifier: match.unhandled
+			count: 1
+			path: app/Http/Controllers/HistoryController.php
+
+		-
+			message: '#^Parameter \#1 \$boolean of function abort_unless expects bool, stdClass\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/HistoryController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\IntegrationSync\:\:\$integration\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Http/Controllers/IntegrationController.php
+
+		-
+			message: '#^Parameter \#1 \$boolean of function abort_if expects bool, App\\Models\\Integration\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/IntegrationController.php
+
+		-
+			message: '#^Parameter \#1 \$boolean of function abort_unless expects bool, App\\Services\\Integrations\\Provider\|null given\.$#'
+			identifier: argument.type
+			count: 3
+			path: app/Http/Controllers/IntegrationController.php
+
+		-
+			message: '#^Property App\\Models\\Integration\:\:\$settings \(string\|null\) does not accept array\.$#'
+			identifier: assign.propertyType
+			count: 1
+			path: app/Http/Controllers/IntegrationController.php
+
+		-
+			message: '#^Property App\\Models\\Integration\:\:\$settings \(string\|null\) does not accept array\<mixed, mixed\>\.$#'
+			identifier: assign.propertyType
+			count: 1
+			path: app/Http/Controllers/IntegrationController.php
+
+		-
+			message: '#^Property App\\Models\\Integration\:\:\$status \(''CONNECTED''\|''ERROR''\) does not accept ''connected''\.$#'
+			identifier: assign.propertyType
+			count: 1
+			path: app/Http/Controllers/IntegrationController.php
+
+		-
+			message: '#^Relation ''integration'' is not found in App\\Models\\IntegrationSync model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Http/Controllers/IntegrationController.php
+
+		-
+			message: '#^Call to function is_string\(\) with string will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 1
+			path: app/Http/Controllers/IntegrationOAuthController.php
+
+		-
+			message: '#^Match expression does not handle remaining value\: string$#'
+			identifier: match.unhandled
+			count: 1
+			path: app/Http/Controllers/IntegrationOAuthController.php
+
+		-
+			message: '#^Parameter \#1 \$boolean of function abort_unless expects bool, App\\Services\\Integrations\\Provider\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/IntegrationOAuthController.php
+
+		-
+			message: '#^Parameter \#1 \$boolean of function abort_unless expects bool, array\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/IntegrationOAuthController.php
+
+		-
+			message: '#^Relation ''integration'' is not found in App\\Models\\IntegrationSync model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Http/Controllers/JobsAnalyticsController.php
+
+		-
+			message: '#^Relation ''workflow'' is not found in App\\Models\\WorkflowRun model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Http/Controllers/JobsAnalyticsController.php
+
+		-
+			message: '#^Strict comparison using \=\=\= between ''CANCELLED''\|''COMPLETED''\|''FAILED''\|''RUNNING'' and ''failed'' will always evaluate to false\.$#'
+			identifier: identical.alwaysFalse
+			count: 1
+			path: app/Http/Controllers/JobsAnalyticsController.php
+
+		-
+			message: '#^Strict comparison using \=\=\= between ''FAILED''\|''RUNNING''\|''SUCCESS'' and ''failed'' will always evaluate to false\.$#'
+			identifier: identical.alwaysFalse
+			count: 1
+			path: app/Http/Controllers/JobsAnalyticsController.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>name" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 2
+			path: app/Http/Controllers/JobsAnalyticsController.php
+
+		-
+			message: '#^Relation ''form'' is not found in App\\Models\\LandingPage model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Http/Controllers/LandingPageController.php
+
+		-
+			message: '#^Cannot call method toDateString\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Http/Controllers/LogController.php
+
+		-
+			message: '#^Relation ''list'' is not found in App\\Models\\Campaign model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Http/Controllers/LogController.php
+
+		-
+			message: '#^Offset ''mime'' on array\{0\: int\<0, max\>, 1\: int\<0, max\>, 2\: int, 3\: string, mime\: string, channels\?\: int, bits\?\: int\} on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: app/Http/Controllers/MediaController.php
+
+		-
+			message: '#^Strict comparison using \=\=\= between ''DOCUMENT''\|''IMAGE'' and ''image'' will always evaluate to false\.$#'
+			identifier: identical.alwaysFalse
+			count: 1
+			path: app/Http/Controllers/MediaController.php
+
+		-
+			message: '#^Relation ''people'' is not found in App\\Models\\PeopleList model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Http/Controllers/PeopleListController.php
+
+		-
+			message: '#^Match expression does not handle remaining value\: mixed$#'
+			identifier: match.unhandled
+			count: 1
+			path: app/Http/Controllers/PersonController.php
+
+		-
+			message: '#^Parameter \#1 \$boolean of function abort_if expects bool, string\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/PersonController.php
+
+		-
+			message: '#^Relation ''lists'' is not found in App\\Models\\Person model\.$#'
+			identifier: larastan.relationExistence
+			count: 2
+			path: app/Http/Controllers/PersonController.php
+
+		-
+			message: '#^Relation ''tags'' is not found in App\\Models\\Person model\.$#'
+			identifier: larastan.relationExistence
+			count: 2
+			path: app/Http/Controllers/PersonController.php
+
+		-
+			message: '#^Parameter \#2 \$callback of function array_filter expects \(callable\(string\)\: bool\)\|null, ''strlen'' given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/PersonFieldController.php
+
+		-
+			message: '#^Relation ''values'' is not found in App\\Models\\PersonField model\.$#'
+			identifier: larastan.relationExistence
+			count: 3
+			path: app/Http/Controllers/PersonFieldController.php
+
+		-
+			message: '#^Parameter \#1 \$array of function array_column expects array, string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/PublicController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\PushDevice\:\:\$person\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/PushController.php
+
+		-
+			message: '#^Call to function abort_unless\(\) with arguments false, 422 and ''This device turned…'' will always evaluate to false\.$#'
+			identifier: function.impossibleType
+			count: 1
+			path: app/Http/Controllers/PushController.php
+
+		-
+			message: '#^Relation ''person'' is not found in App\\Models\\PushDevice model\.$#'
+			identifier: larastan.relationExistence
+			count: 2
+			path: app/Http/Controllers/PushController.php
+
+		-
+			message: '#^Strict comparison using \=\=\= between ''ACTIVE''\|''REVOKED'' and ''active'' will always evaluate to false\.$#'
+			identifier: identical.alwaysFalse
+			count: 1
+			path: app/Http/Controllers/PushController.php
+
+		-
+			message: '#^Parameter \#1 \$boolean of function abort_unless expects bool, App\\Models\\Company\|null given\.$#'
+			identifier: argument.type
+			count: 3
+			path: app/Http/Controllers/PushPublicController.php
+
+		-
+			message: '#^Parameter \#1 \$boolean of function abort_unless expects bool, App\\Models\\PushLog\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/PushPublicController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Campaign\:\:\$click_rate\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/ReportController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Campaign\:\:\$clicked_count\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/ReportController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Campaign\:\:\$open_rate\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/ReportController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Campaign\:\:\$opened_count\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Http/Controllers/ReportController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Campaign\:\:\$sent_count\.$#'
+			identifier: property.notFound
+			count: 5
+			path: app/Http/Controllers/ReportController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\LandingPage\:\:\$form\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/ReportController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\PeopleList\:\:\$people_count\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/ReportController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Tag\:\:\$people_count\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/ReportController.php
+
+		-
+			message: '#^Left side of \|\| is always false\.$#'
+			identifier: booleanOr.leftAlwaysFalse
+			count: 2
+			path: app/Http/Controllers/ReportController.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,App\\Models\\Campaign\>\:\:map\(\) contains unresolvable type\.$#'
+			identifier: argument.unresolvableType
+			count: 1
+			path: app/Http/Controllers/ReportController.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,App\\Models\\PeopleList\>\:\:map\(\) contains unresolvable type\.$#'
+			identifier: argument.unresolvableType
+			count: 1
+			path: app/Http/Controllers/ReportController.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,App\\Models\\Tag\>\:\:map\(\) contains unresolvable type\.$#'
+			identifier: argument.unresolvableType
+			count: 1
+			path: app/Http/Controllers/ReportController.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Support\\Collection\<int,array\<string, mixed\>\>\:\:sortByDesc\(\) contains unresolvable type\.$#'
+			identifier: argument.unresolvableType
+			count: 1
+			path: app/Http/Controllers/ReportController.php
+
+		-
+			message: '#^Relation ''emailLogs'' is not found in App\\Models\\Campaign model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Http/Controllers/ReportController.php
+
+		-
+			message: '#^Relation ''form'' is not found in App\\Models\\LandingPage model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Http/Controllers/ReportController.php
+
+		-
+			message: '#^Relation ''list'' is not found in App\\Models\\Campaign model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Http/Controllers/ReportController.php
+
+		-
+			message: '#^Relation ''people'' is not found in App\\Models\\PeopleList model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Http/Controllers/ReportController.php
+
+		-
+			message: '#^Relation ''people'' is not found in App\\Models\\Tag model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Http/Controllers/ReportController.php
+
+		-
+			message: '#^Relation ''segment'' is not found in App\\Models\\Campaign model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Http/Controllers/ReportController.php
+
+		-
+			message: '#^Right side of \|\| is always false\.$#'
+			identifier: booleanOr.rightAlwaysFalse
+			count: 2
+			path: app/Http/Controllers/ReportController.php
+
+		-
+			message: '#^Strict comparison using \=\=\= between ''EMAIL''\|''MESSENGER''\|''PUSH''\|''SMS''\|''WHATSAPP''\|''X'' and ''email'' will always evaluate to false\.$#'
+			identifier: identical.alwaysFalse
+			count: 2
+			path: app/Http/Controllers/ReportController.php
+
+		-
+			message: '#^Strict comparison using \=\=\= between ''EMAIL''\|''MESSENGER''\|''PUSH''\|''SMS''\|''WHATSAPP''\|''X'' and ''push'' will always evaluate to false\.$#'
+			identifier: identical.alwaysFalse
+			count: 2
+			path: app/Http/Controllers/ReportController.php
+
+		-
+			message: '#^Ternary operator condition is always false\.$#'
+			identifier: ternary.alwaysFalse
+			count: 4
+			path: app/Http/Controllers/ReportController.php
+
+		-
+			message: '#^Relation ''people'' is not found in App\\Models\\Tag model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Http/Controllers/TagController.php
+
+		-
+			message: '#^Call to function abort_unless\(\) with arguments false, 422 and ''Only running items…'' will always evaluate to false\.$#'
+			identifier: function.impossibleType
+			count: 1
+			path: app/Http/Controllers/WorkflowController.php
+
+		-
+			message: '#^Relation ''person'' is not found in App\\Models\\AutomationHistory model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Http/Controllers/WorkflowController.php
+
+		-
+			message: '#^Relation ''person'' is not found in App\\Models\\WorkflowRun model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Http/Controllers/WorkflowController.php
+
+		-
+			message: '#^Relation ''runs'' is not found in App\\Models\\Workflow model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Http/Controllers/WorkflowController.php
+
+		-
+			message: '#^Relation ''workflow'' is not found in App\\Models\\AutomationHistory model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Http/Controllers/WorkflowController.php
+
+		-
+			message: '#^Relation ''workflow'' is not found in App\\Models\\WorkflowRun model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Http/Controllers/WorkflowController.php
+
+		-
+			message: '#^Strict comparison using \=\=\= between ''ACTIVE''\|''DRAFT''\|''PAUSED'' and ''active'' will always evaluate to false\.$#'
+			identifier: identical.alwaysFalse
+			count: 1
+			path: app/Http/Controllers/WorkflowController.php
+
+		-
+			message: '#^Strict comparison using \=\=\= between ''CANCELLED''\|''COMPLETED''\|''FAILED''\|''RUNNING'' and ''running'' will always evaluate to false\.$#'
+			identifier: identical.alwaysFalse
+			count: 1
+			path: app/Http/Controllers/WorkflowController.php
+
+		-
+			message: '#^Call to function method_exists\(\) with Laravel\\Sanctum\\PersonalAccessToken and ''can'' will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 1
+			path: app/Http/Middleware/BlockIntegrationTokens.php
+
+		-
+			message: '#^Parameter \#1 \$list of static method App\\Services\\Attachments\:\:marker\(\) expects array\|null, string\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Jobs/ProcessWorkflowRunJob.php
+
+		-
+			message: '#^Strict comparison using \!\=\= between ''ACTIVE''\|''DRAFT''\|''PAUSED'' and ''active'' will always evaluate to true\.$#'
+			identifier: notIdentical.alwaysTrue
+			count: 1
+			path: app/Jobs/ProcessWorkflowRunJob.php
+
+		-
+			message: '#^Unreachable statement \- code above always terminates\.$#'
+			identifier: deadCode.unreachable
+			count: 1
+			path: app/Jobs/ProcessWorkflowRunJob.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\PushDevice\:\:\$person\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Jobs/SendCampaignJob.php
+
+		-
+			message: '#^Call to an undefined method App\\Services\\Integrations\\Provider\:\:address\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Jobs/SendCampaignJob.php
+
+		-
+			message: '#^Relation ''person'' is not found in App\\Models\\PushDevice model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Jobs/SendCampaignJob.php
+
+		-
+			message: '#^Strict comparison using \=\=\= between ''EMAIL''\|''MESSENGER''\|''PUSH''\|''SMS''\|''WHATSAPP''\|''X'' and ''email'' will always evaluate to false\.$#'
+			identifier: identical.alwaysFalse
+			count: 1
+			path: app/Jobs/SendCampaignJob.php
+
+		-
+			message: '#^Strict comparison using \=\=\= between ''EMAIL''\|''MESSENGER''\|''PUSH''\|''SMS''\|''WHATSAPP''\|''X'' and ''push'' will always evaluate to false\.$#'
+			identifier: identical.alwaysFalse
+			count: 1
+			path: app/Jobs/SendCampaignJob.php
+
+		-
+			message: '#^Argument of an invalid type string supplied for foreach, only iterables are supported\.$#'
+			identifier: foreach.nonIterable
+			count: 2
+			path: app/Jobs/SendFormNotificationJob.php
+
+		-
+			message: '#^If condition is always false\.$#'
+			identifier: if.alwaysFalse
+			count: 1
+			path: app/Jobs/SendFormNotificationJob.php
+
+		-
+			message: '#^Offset ''type'' on string on left side of \?\? does not exist\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: app/Jobs/SendFormNotificationJob.php
+
+		-
+			message: '#^Offset ''value'' on string on left side of \?\? does not exist\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: app/Jobs/SendFormNotificationJob.php
+
+		-
+			message: '#^Offset ''value'' on string\|null on left side of \?\? does not exist\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: app/Jobs/SendFormNotificationJob.php
+
+		-
+			message: '#^Parameter \#1 \$value of function collect expects Illuminate\\Contracts\\Support\\Arrayable\<\(int\|string\), mixed\>\|iterable\<\(int\|string\), mixed\>\|null, string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Jobs/SendFormNotificationJob.php
+
+		-
+			message: '#^Strict comparison using \=\=\= between '''' and ''email'' will always evaluate to false\.$#'
+			identifier: identical.alwaysFalse
+			count: 1
+			path: app/Jobs/SendFormNotificationJob.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\EmailLog\|App\\Models\\PushLog\|App\\Models\\SmsLog\|App\\Models\\SocialLog\:\:\$person\.$#'
+			identifier: property.notFound
+			count: 6
+			path: app/Jobs/SendMessageJob.php
+
+		-
+			message: '#^Parameter \#1 \$list of static method App\\Services\\Attachments\:\:marker\(\) expects array\|null, string\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Jobs/SendMessageJob.php
+
+		-
+			message: '#^Result of \|\| is always true\.$#'
+			identifier: booleanOr.alwaysTrue
+			count: 1
+			path: app/Jobs/SendMessageJob.php
+
+		-
+			message: '#^Strict comparison using \!\=\= between ''ACTIVE''\|''REVOKED'' and ''active'' will always evaluate to true\.$#'
+			identifier: notIdentical.alwaysTrue
+			count: 1
+			path: app/Jobs/SendMessageJob.php
+
+		-
+			message: '#^Unreachable statement \- code above always terminates\.$#'
+			identifier: deadCode.unreachable
+			count: 1
+			path: app/Jobs/SendMessageJob.php
+
+		-
+			message: '#^Relation ''lists'' is not found in App\\Models\\Person model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Jobs/SyncIntegrationJob.php
+
+		-
+			message: '#^Relation ''tags'' is not found in App\\Models\\Person model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Jobs/SyncIntegrationJob.php
+
+		-
+			message: '#^Result of \|\| is always true\.$#'
+			identifier: booleanOr.alwaysTrue
+			count: 2
+			path: app/Jobs/SyncIntegrationJob.php
+
+		-
+			message: '#^Strict comparison using \!\=\= between ''FAILED''\|''RUNNING''\|''SUCCESS'' and ''running'' will always evaluate to true\.$#'
+			identifier: notIdentical.alwaysTrue
+			count: 2
+			path: app/Jobs/SyncIntegrationJob.php
+
+		-
+			message: '#^Unreachable statement \- code above always terminates\.$#'
+			identifier: deadCode.unreachable
+			count: 2
+			path: app/Jobs/SyncIntegrationJob.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Campaign\:\:\$email_opened\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Models/Campaign.php
+
+		-
+			message: '#^Call to function in_array\(\) with arguments ''EMAIL''\|''MESSENGER''\|''PUSH''\|''SMS''\|''WHATSAPP''\|''X'', array\{''sms'', ''push''\} and true will always evaluate to false\.$#'
+			identifier: function.impossibleType
+			count: 1
+			path: app/Models/Campaign.php
+
+		-
+			message: '#^Call to function in_array\(\) with arguments ''EMAIL''\|''MESSENGER''\|''PUSH''\|''SMS''\|''WHATSAPP''\|''X'', array\{''whatsapp'', ''messenger'', ''x''\} and true will always evaluate to false\.$#'
+			identifier: function.impossibleType
+			count: 1
+			path: app/Models/Campaign.php
+
+		-
+			message: '#^Relation ''lists'' is not found in App\\Models\\Person model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Models/Campaign.php
+
+		-
+			message: '#^Relation ''pushDevices'' is not found in App\\Models\\Person model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Models/Campaign.php
+
+		-
+			message: '#^Relation ''tags'' is not found in App\\Models\\Person model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Models/Campaign.php
+
+		-
+			message: '#^Result of && is always false\.$#'
+			identifier: booleanAnd.alwaysFalse
+			count: 2
+			path: app/Models/Campaign.php
+
+		-
+			message: '#^Result of \|\| is always false\.$#'
+			identifier: booleanOr.alwaysFalse
+			count: 2
+			path: app/Models/Campaign.php
+
+		-
+			message: '#^Strict comparison using \=\=\= between ''EMAIL''\|''MESSENGER''\|''PUSH''\|''SMS''\|''WHATSAPP''\|''X'' and ''email'' will always evaluate to false\.$#'
+			identifier: identical.alwaysFalse
+			count: 1
+			path: app/Models/Campaign.php
+
+		-
+			message: '#^Strict comparison using \=\=\= between ''EMAIL''\|''MESSENGER''\|''PUSH''\|''SMS''\|''WHATSAPP''\|''X'' and ''push'' will always evaluate to false\.$#'
+			identifier: identical.alwaysFalse
+			count: 4
+			path: app/Models/Campaign.php
+
+		-
+			message: '#^Strict comparison using \=\=\= between ''EMAIL''\|''MESSENGER''\|''PUSH''\|''SMS''\|''WHATSAPP''\|''X'' and ''sms'' will always evaluate to false\.$#'
+			identifier: identical.alwaysFalse
+			count: 3
+			path: app/Models/Campaign.php
+
+		-
+			message: '#^Strict comparison using \=\=\= between ''EMAIL''\|''MESSENGER''\|''PUSH''\|''SMS''\|''WHATSAPP''\|''X'' and ''whatsapp'' will always evaluate to false\.$#'
+			identifier: identical.alwaysFalse
+			count: 1
+			path: app/Models/Campaign.php
+
+		-
+			message: '#^Strict comparison using \=\=\= between \*NEVER\* and ''email'' will always evaluate to false\.$#'
+			identifier: identical.alwaysFalse
+			count: 1
+			path: app/Models/Campaign.php
+
+		-
+			message: '#^Parameter \#1 \$fields of static method App\\Services\\FormFields\:\:normalize\(\) expects array\|null, string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Models/Form.php
+
+		-
+			message: '#^Parameter \#1 \$s of static method App\\Services\\FormFields\:\:style\(\) expects array\|null, string\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Models/Form.php
+
+		-
+			message: '#^Offset string on array\{\}\|string on left side of \?\? does not exist\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: app/Models/Integration.php
+
+		-
+			message: '#^Relation ''creator'' is not found in App\\Models\\Media model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Models/Media.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>name" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Models/PeopleListMember.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Person\:\:\$fieldValues\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Models/Person.php
+
+		-
+			message: '#^Relation ''fieldValues'' is not found in App\\Models\\Person model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Models/Person.php
+
+		-
+			message: '#^Match arm comparison between ''CHECKBOX''\|''DATE''\|''DROPDOWN''\|''NUMBER''\|''RADIO''\|''TEXT''\|''TEXTAREA'' and ''checkbox'' is always false\.$#'
+			identifier: match.alwaysFalse
+			count: 1
+			path: app/Models/PersonField.php
+
+		-
+			message: '#^Match arm comparison between ''CHECKBOX''\|''DATE''\|''DROPDOWN''\|''NUMBER''\|''RADIO''\|''TEXT''\|''TEXTAREA'' and ''date'' is always false\.$#'
+			identifier: match.alwaysFalse
+			count: 1
+			path: app/Models/PersonField.php
+
+		-
+			message: '#^Match arm comparison between ''CHECKBOX''\|''DATE''\|''DROPDOWN''\|''NUMBER''\|''RADIO''\|''TEXT''\|''TEXTAREA'' and ''dropdown'' is always false\.$#'
+			identifier: match.alwaysFalse
+			count: 1
+			path: app/Models/PersonField.php
+
+		-
+			message: '#^Match arm comparison between ''CHECKBOX''\|''DATE''\|''DROPDOWN''\|''NUMBER''\|''RADIO''\|''TEXT''\|''TEXTAREA'' and ''number'' is always false\.$#'
+			identifier: match.alwaysFalse
+			count: 1
+			path: app/Models/PersonField.php
+
+		-
+			message: '#^Match arm comparison between ''CHECKBOX''\|''DATE''\|''DROPDOWN''\|''NUMBER''\|''RADIO''\|''TEXT''\|''TEXTAREA'' and ''radio'' is always false\.$#'
+			identifier: match.alwaysFalse
+			count: 1
+			path: app/Models/PersonField.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>label" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Models/PersonFieldValue.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>name" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Models/PersonTag.php
+
+		-
+			message: '#^Left side of && is always false\.$#'
+			identifier: booleanAnd.leftAlwaysFalse
+			count: 1
+			path: app/Services/Automation.php
+
+		-
+			message: '#^Match arm comparison between ''on'' and ''after'' is always false\.$#'
+			identifier: match.alwaysFalse
+			count: 1
+			path: app/Services/Automation.php
+
+		-
+			message: '#^Match arm comparison between ''on'' and ''before'' is always false\.$#'
+			identifier: match.alwaysFalse
+			count: 1
+			path: app/Services/Automation.php
+
+		-
+			message: '#^Offset ''days'' on array\{\}\|string on left side of \?\? does not exist\.$#'
+			identifier: nullCoalesce.offset
+			count: 2
+			path: app/Services/Automation.php
+
+		-
+			message: '#^Offset ''field_id'' on array\{\}\|string on left side of \?\? does not exist\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: app/Services/Automation.php
+
+		-
+			message: '#^Offset ''form_id'' on array\{\}\|string on left side of \?\? does not exist\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: app/Services/Automation.php
+
+		-
+			message: '#^Offset ''list_id'' on array\{\}\|string on left side of \?\? does not exist\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: app/Services/Automation.php
+
+		-
+			message: '#^Offset ''tag_id'' on array\{\}\|string on left side of \?\? does not exist\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: app/Services/Automation.php
+
+		-
+			message: '#^Offset ''url'' on array\{\}\|string on left side of \?\? does not exist\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: app/Services/Automation.php
+
+		-
+			message: '#^Offset ''when'' on array\{\}\|string on left side of \?\? does not exist\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: app/Services/Automation.php
+
+		-
+			message: '#^Offset ''yearly'' on array\{\}\|string in empty\(\) does not exist\.$#'
+			identifier: empty.offset
+			count: 1
+			path: app/Services/Automation.php
+
+		-
+			message: '#^Strict comparison using \!\=\= between \*NEVER\* and int will always evaluate to true\.$#'
+			identifier: notIdentical.alwaysTrue
+			count: 1
+			path: app/Services/Automation.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$company_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/History.php
+
+		-
+			message: '#^Parameter \#1 \$array \(non\-empty\-list\<string\>\) of array_values is already a list, call has no effect\.$#'
+			identifier: arrayValues.list
+			count: 1
+			path: app/Services/History.php
+
+		-
+			message: '#^Strict comparison using \!\=\= between mixed and null will always evaluate to true\.$#'
+			identifier: notIdentical.alwaysTrue
+			count: 1
+			path: app/Services/History.php
+
+		-
+			message: '#^Unsafe usage of new static\(\)\.$#'
+			identifier: new.static
+			count: 1
+			path: app/Services/Integrations/IntegrationException.php
+
+		-
+			message: '#^Offset string on array\{\}\|string on left side of \?\? does not exist\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: app/Services/Integrations/MessagingProvider.php
+
+		-
+			message: '#^Property App\\Models\\Integration\:\:\$settings \(string\|null\) does not accept array\<string, array\<string, string\>\>\.$#'
+			identifier: assign.propertyType
+			count: 1
+			path: app/Services/Integrations/PipedriveProvider.php
+
+		-
+			message: '#^Variable \$done might not be defined\.$#'
+			identifier: variable.undefined
+			count: 1
+			path: app/Services/Integrations/StripeProvider.php
+
+		-
+			message: '#^Cannot call method copy\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Services/Integrations/Syncs.php
+
+		-
+			message: '#^Cannot call method lte\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Services/Integrations/Syncs.php
+
+		-
+			message: '#^Match expression does not handle remaining value\: string$#'
+			identifier: match.unhandled
+			count: 1
+			path: app/Services/MailOAuth.php
+
+		-
+			message: '#^Match arm comparison between ''CHECKBOX''\|''DATE''\|''DROPDOWN''\|''NUMBER''\|''RADIO''\|''TEXT''\|''TEXTAREA'' and ''checkbox'' is always false\.$#'
+			identifier: match.alwaysFalse
+			count: 1
+			path: app/Services/MessageRenderer.php
+
+		-
+			message: '#^Match arm comparison between ''CHECKBOX''\|''DATE''\|''DROPDOWN''\|''NUMBER''\|''RADIO''\|''TEXT''\|''TEXTAREA'' and ''date'' is always false\.$#'
+			identifier: match.alwaysFalse
+			count: 1
+			path: app/Services/MessageRenderer.php
+
+		-
+			message: '#^Match arm comparison between ''CHECKBOX''\|''DATE''\|''DROPDOWN''\|''NUMBER''\|''RADIO''\|''TEXT''\|''TEXTAREA'' and ''dropdown'' is always false\.$#'
+			identifier: match.alwaysFalse
+			count: 1
+			path: app/Services/MessageRenderer.php
+
+		-
+			message: '#^Match arm comparison between ''CHECKBOX''\|''DATE''\|''DROPDOWN''\|''NUMBER''\|''RADIO''\|''TEXT''\|''TEXTAREA'' and ''number'' is always false\.$#'
+			identifier: match.alwaysFalse
+			count: 1
+			path: app/Services/MessageRenderer.php
+
+		-
+			message: '#^Match arm comparison between ''CHECKBOX''\|''DATE''\|''DROPDOWN''\|''NUMBER''\|''RADIO''\|''TEXT''\|''TEXTAREA'' and ''radio'' is always false\.$#'
+			identifier: match.alwaysFalse
+			count: 1
+			path: app/Services/MessageRenderer.php
+
+		-
+			message: '#^Match arm comparison between ''CHECKBOX''\|''DATE''\|''DROPDOWN''\|''NUMBER''\|''RADIO''\|''TEXT''\|''TEXTAREA'' and ''textarea'' is always false\.$#'
+			identifier: match.alwaysFalse
+			count: 1
+			path: app/Services/MessageRenderer.php
+
+		-
+			message: '#^Parameter \#1 \$array \(array\{\}\|array\{string\}\) of array_values is already a list, call has no effect\.$#'
+			identifier: arrayValues.list
+			count: 1
+			path: app/Services/MessageRenderer.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>email" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Services/MessageRenderer.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>first_name" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Services/MessageRenderer.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>last_name" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Services/MessageRenderer.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>phone" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Services/MessageRenderer.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>id" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Services/Push/Devices.php
+
+		-
+			message: '#^Parameter \#1 \$subscription of static method App\\Services\\Push\\WebPush\:\:send\(\) expects array\{endpoint\: string, keys\: array\{p256dh\: string, auth\: string\}\}, array\{endpoint\: string, keys\: array\{\}\|array\{string\}\} given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Services/Push/PushManager.php
+
+		-
+			message: '#^Strict comparison using \=\=\= between ''ANDROID''\|''IOS''\|''WEB'' and ''web'' will always evaluate to false\.$#'
+			identifier: identical.alwaysFalse
+			count: 1
+			path: app/Services/Push/PushManager.php
+
+		-
+			message: '#^Offset ''auth'' on array\{p256dh\: string, auth\: string\} on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: app/Services/Push/WebPush.php
+
+		-
+			message: '#^Offset ''p256dh'' on array\{p256dh\: string, auth\: string\} on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: app/Services/Push/WebPush.php
+
+		-
+			message: '#^Match expression does not handle remaining value\: string$#'
+			identifier: match.unhandled
+			count: 1
+			path: app/Services/Sms/SmsProviders.php

@@ -3,9 +3,10 @@
 namespace App\Services;
 
 use App\Models\Company;
-use App\Models\Person;
 use App\Models\EmailLog;
 use App\Models\Media;
+use App\Models\Person;
+use App\Models\PersonField;
 
 /**
  * Turns a template body into the final message for one person:
@@ -68,7 +69,7 @@ class MessageRenderer
         ] as $key => [$value, $label]) {
             $tags[$key] = $tag('dynamic', $value, $label);
         }
-        foreach (\App\Models\PersonField::all() as $f) {
+        foreach (PersonField::all() as $f) {
             $options = array_values((array) $f->options);
             $tags[$f->key] ??= $tag('custom', match ($f->type) {
                 'number' => '42', 'date' => now()->format('Y-m-d'), 'checkbox' => 'Yes', 'dropdown', 'radio' => (string) ($options[0] ?? 'Option 1'),

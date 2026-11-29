@@ -2,8 +2,10 @@
 
 namespace Tests\Feature;
 
+use App\Models\ClickEvent;
 use App\Models\EmailLog;
 use App\Models\SmsLog;
+use App\Services\MessageRenderer;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Schema;
 use Tests\TestCase;
@@ -94,9 +96,9 @@ class SeparateLogTablesTest extends TestCase
         $this->assertSame(1, array_sum($d->json('daily')));
 
         $log = EmailLog::first();
-        $this->get("/api/t/c/{$log->track_token}?".http_build_query(['u' => 'https://example.com/a', 's' => \App\Services\MessageRenderer::sign('https://example.com/a')]))->assertRedirect('https://example.com/a');
+        $this->get("/api/t/c/{$log->track_token}?".http_build_query(['u' => 'https://example.com/a', 's' => MessageRenderer::sign('https://example.com/a')]))->assertRedirect('https://example.com/a');
         $this->assertSame(1, $log->fresh()->clicks);
-        $this->assertSame($log->id, \App\Models\ClickEvent::first()->email_log_id);
+        $this->assertSame($log->id, ClickEvent::first()->email_log_id);
         $analytics = $this->getJson('/api/analytics/campaigns', $h)->assertOk();
         $this->assertSame([1, 1, 0], [$analytics->json('totals.sent'), $analytics->json('totals.emails'), $analytics->json('totals.sms')]);
     }

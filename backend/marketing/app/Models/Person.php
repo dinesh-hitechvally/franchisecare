@@ -3,19 +3,19 @@
 namespace App\Models;
 
 use App\Models\Concerns\Auditable;
-use Illuminate\Database\Eloquent\SoftDeletes;
 use App\Models\Concerns\BelongsToCompany;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Str;
 
 class Person extends Model
 {
-    use BelongsToCompany, SoftDeletes, Auditable;
+    use Auditable, BelongsToCompany, SoftDeletes;
+
     public function auditLabel(): string
     {
         return $this->email ?: ($this->phone ?: (trim($this->first_name.' '.$this->last_name) ?: '#'.$this->getKey()));
     }
-
 
     protected $guarded = ['id', 'company_id', 'unsubscribe_token'];
 
@@ -47,6 +47,12 @@ class Person extends Model
     public function sources()
     {
         return $this->hasMany(PersonSource::class);
+    }
+
+    /** What the platforms reported this person bought. */
+    public function purchases()
+    {
+        return $this->hasMany(PersonPurchase::class);
     }
 
     public function emailLogs()

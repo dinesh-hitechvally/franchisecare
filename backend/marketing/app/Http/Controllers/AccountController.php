@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Services\TwoFactor\TwoFactor;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rule;
@@ -36,6 +37,7 @@ class AccountController extends Controller
         if (! empty($data['password'])) {
             $user->password = $data['password'];
             $user->tokens()->where('id', '!=', $user->currentAccessToken()->id ?? 0)->delete(); // signs out every other device
+            TwoFactor::forgetDevices($user); // and no browser is trusted any more
         }
         $user->save();
 

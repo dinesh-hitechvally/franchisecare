@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Integration;
 use App\Services\Integrations\IntegrationException;
+use App\Services\Integrations\MessagingProvider;
 use App\Services\Integrations\Provider;
 use App\Services\Integrations\Providers;
 use App\Services\Integrations\Syncs;
@@ -221,7 +222,7 @@ class IntegrationOAuthController extends Controller
             'name' => trim((string) ($p['name'] ?? '')) ?: $detected, 'status' => 'connected', 'last_error' => null,
             'settings' => $granted ? array_merge($integration->settings ?? [], ['granted_scopes' => $granted]) : $integration->settings, // what the platform actually allowed, shown in Edit Configuration
         ])->save();
-        if (($p['import_now'] ?? true) && ! ($provider instanceof \App\Services\Integrations\MessagingProvider)) {
+        if (($p['import_now'] ?? true) && ! ($provider instanceof MessagingProvider)) {
             Syncs::start($integration, 'connect', true);
         }
 

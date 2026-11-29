@@ -3,7 +3,6 @@
 namespace Tests\Feature;
 
 use App\Models\Campaign;
-use App\Models\Company;
 use App\Support\ApiResponse;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Pagination\LengthAwarePaginator;
@@ -174,7 +173,7 @@ class ApiResponseTest extends TestCase
 
     public function test_too_many_requests_say_when_to_try_again(): void
     {
-        for ($i = 0; $i < 10; $i++) {
+        for ($i = 0; $i < 5; $i++) { // five tries a minute for one email from one address
             $this->postJson('/api/login', ['email' => 'x@x.com', 'password' => 'wrong'])->assertStatus(422);
         }
         $res = $this->postJson('/api/login', ['email' => 'x@x.com', 'password' => 'wrong'])->assertStatus(429);

@@ -3,8 +3,8 @@
 namespace App\Http\Controllers;
 
 use App\Models\ClickEvent;
-use App\Models\Person;
 use App\Models\EmailLog;
+use App\Models\Person;
 use App\Services\Automation;
 use App\Services\MessageRenderer;
 use App\Services\Subscriptions;

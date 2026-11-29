@@ -2,11 +2,12 @@
 
 namespace Tests\Feature;
 
-use App\Models\Campaign;
 use App\Models\AutomationHistory;
-use App\Models\Person;
+use App\Models\Campaign;
 use App\Models\EmailLog;
+use App\Models\Person;
 use App\Models\User;
+use App\Services\MessageRenderer;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Http;
@@ -106,7 +107,7 @@ class AudienceAutomationTest extends TestCase
         $this->call_as($t, 'POST', "/api/campaigns/$c/send");
 
         $log = EmailLog::withoutGlobalScopes()->first();
-        $this->get("/api/t/c/{$log->track_token}?".http_build_query(['u' => 'https://example.com/a', 's' => \App\Services\MessageRenderer::sign('https://example.com/a')]))->assertRedirect('https://example.com/a');
+        $this->get("/api/t/c/{$log->track_token}?".http_build_query(['u' => 'https://example.com/a', 's' => MessageRenderer::sign('https://example.com/a')]))->assertRedirect('https://example.com/a');
 
         $r = $this->call_as($t, 'GET', "/api/reports/campaigns/$c")->assertOk();
         $r->assertJsonPath('stats.sent', 1)->assertJsonPath('stats.opened', 1)->assertJsonPath('stats.open_rate', 100)
@@ -310,14 +311,15 @@ class AudienceAutomationTest extends TestCase
         $this->assertSame(User::where('email', 'a@x.com')->value('company_id'), $sam->company_id);
         $this->assertNotSame($companyB, $sam->company_id);
 
-        // Sam sees Company A's data, and can do everything (no roles): people, settings, webhooks, users
+        // Sam (an editor by default) sees Company A's data and works with it, but does not administer the company
         $s = $this->login('sam@a.com');
         $this->call_as($s, 'GET', '/api/people')->assertJsonPath('total', 1)->assertJsonPath('data.0.email', 'lead@a.com');
         $this->call_as($s, 'POST', '/api/people', ['email' => 'by-sam@a.com'])->assertCreated();
-        $this->call_as($s, 'GET', '/api/config/email')->assertOk();
-        $this->call_as($s, 'GET', '/api/webhooks')->assertOk();
-        $this->call_as($s, 'GET', '/api/users')->assertOk()->assertJsonCount(2);
-        $this->call_as($s, 'GET', '/api/me')->assertJsonMissingPath('user.role')->assertJsonPath('company.name', 'Company A');
+        $this->call_as($s, 'GET', '/api/config/email')->assertForbidden();
+        $this->call_as($s, 'GET', '/api/webhooks')->assertForbidden();
+        $this->call_as($s, 'GET', '/api/users')->assertForbidden();
+        $this->call_as($s, 'GET', '/api/me')->assertJsonPath('user.role', 'EDITOR')->assertJsonPath('company.name', 'Company A');
+        $this->call_as($a, 'GET', '/api/users')->assertOk()->assertJsonCount(2); // the owner sees everyone
 
         // ...and Company A's owner sees what Sam added
         $this->call_as($a, 'GET', '/api/people')->assertJsonPath('total', 2);
@@ -328,11 +330,12 @@ class AudienceAutomationTest extends TestCase
         $this->call_as($other, 'PUT', "/api/users/{$sam->id}", ['name' => 'x', 'email' => 'sam@a.com'])->assertNotFound();
         $this->call_as($other, 'DELETE', "/api/users/{$sam->id}")->assertNotFound();
 
-        // you can't delete yourself; anyone else in your own company can be removed and loses access
-        $this->call_as($s, 'DELETE', "/api/users/{$sam->id}")->assertStatus(422);
+        // you can't delete yourself; an editor can't remove anyone; the owner can remove Sam, who then loses access
         $aId = User::where('email', 'a@x.com')->value('id');
-        $this->call_as($s, 'DELETE', "/api/users/$aId")->assertNoContent();
-        $this->call_as($a, 'GET', '/api/people')->assertUnauthorized();
+        $this->call_as($a, 'DELETE', "/api/users/$aId")->assertStatus(422);
+        $this->call_as($s, 'DELETE', "/api/users/$aId")->assertForbidden();
+        $this->call_as($a, 'DELETE', "/api/users/{$sam->id}")->assertNoContent();
+        $this->call_as($s, 'GET', '/api/people')->assertUnauthorized();
     }
 
     public function test_activity_log_records_changes_but_not_reads_or_bodies(): void

@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Casts\Upper;
 use App\Models\Concerns\Auditable;
 use App\Models\Concerns\BelongsToCompany;
 use Illuminate\Database\Eloquent\Model;
@@ -17,7 +18,7 @@ class PushDevice extends Model
 
     protected function casts(): array
     {
-        return ['platform' => \App\Casts\Upper::class, 'status' => \App\Casts\Upper::class, 'keys' => 'array', 'last_seen_at' => 'datetime'];
+        return ['platform' => Upper::class, 'status' => Upper::class, 'keys' => 'array', 'last_seen_at' => 'datetime'];
     }
 
     /** How a change reads in the history: "Chrome on Windows · ann@example.com". */

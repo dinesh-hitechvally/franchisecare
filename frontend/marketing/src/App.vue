@@ -14,8 +14,8 @@ const open = reactive({})
 const logoBroken = ref(false) // a logo address that doesn't load falls back to the letter
 watch(() => auth.company?.logo_url, () => (logoBroken.value = false))
 
-// Sidebar sections. Every user of a company has full access, so nothing is hidden.
-const sections = [
+// Sidebar sections. What a person cannot use is not shown: connections and webhooks are for admins.
+const ALL_SECTIONS = [
   {
     title: 'Audience', icon: 'people',
     items: [['People', '/people'], ['Devices', '/devices'], ['Lists', '/lists'], ['Tags', '/tags'], ['Segments', '/segments'], ['Custom Fields', '/custom-fields']],
@@ -42,6 +42,8 @@ const sections = [
   },
 ]
 
+const sections = computed(() => (auth.isAdmin ? ALL_SECTIONS : ALL_SECTIONS.filter((s) => s.title !== 'Integrations').map((s) => ({ ...s, items: s.items.filter(([label]) => label !== 'Webhooks') }))))
+
 const top = [
   ['Campaigns', 'campaign', '/campaigns'],
   ['New Campaign', 'add', '/campaigns/new'],
@@ -60,11 +62,12 @@ function active(to) {
   return Object.entries(want).every(([k, v]) => route.query[k] === v)
 }
 const sectionActive = (s) => s.items.some(([, to]) => active(to))
+const isViewer = computed(() => auth.user && !auth.canWrite)
 const isOpen = (s) => open[s.title] ?? sectionActive(s)
 // accordion: opening a section closes the others
 function toggle(s) {
   const wasOpen = isOpen(s)
-  sections.forEach((x) => (open[x.title] = false))
+  sections.value.forEach((x) => (open[x.title] = false))
   open[s.title] = !wasOpen
 }
 // moving to another page: the section that holds it opens, the rest close
@@ -122,6 +125,7 @@ async function logout() {
           <button class="tb-btn" @click="logout">Log out</button>
         </div>
       </header>
+      <div v-if="isViewer" class="ro-banner">You have read-only access: you can look at everything but not change it. Ask an admin to make you an editor.</div>
       <main class="main"><router-view :key="route.fullPath" /></main>
     </div>
 
@@ -132,6 +136,7 @@ async function logout() {
 </template>
 
 <style scoped>
+.ro-banner { background: #fff4e0; color: #8a5a00; padding: 8px 24px; font-size: 13.5px; border-bottom: 1px solid #f3dcae; }
 .shell { display: flex; min-height: 100vh; background: #f4f5f7; }
 .side { width: 250px; flex: none; background: #212121; color: #fff; display: flex; flex-direction: column; position: sticky; top: 0; height: 100vh; overflow-y: auto; border-radius: 0 0 0 12px; }
 .side-user { display: flex; gap: 12px; align-items: center; padding: 22px 20px 18px; background: #1a1a1a; }

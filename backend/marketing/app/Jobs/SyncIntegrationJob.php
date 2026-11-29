@@ -4,13 +4,17 @@ namespace App\Jobs;
 
 use App\Models\Integration;
 use App\Models\IntegrationSync;
+use App\Models\Person;
+use App\Models\Segment;
 use App\Services\Integrations\Importer;
 use App\Services\Integrations\IntegrationException;
-use App\Models\Person;
 use App\Services\Integrations\Providers;
 use App\Services\PersonSources;
+use App\Services\SegmentQuery;
 use Illuminate\Contracts\Queue\ShouldQueue;
+use Illuminate\Database\DeadlockException;
 use Illuminate\Foundation\Queue\Queueable;
+use Illuminate\Http\Client\ConnectionException;
 use Throwable;
 
 /**
@@ -24,9 +28,34 @@ class SyncIntegrationJob implements ShouldQueue
     /** Pages read by one job before it hands over to the next. */
     public const PAGES_PER_JOB = 10;
 
-    public int $tries = 1;
+    /** A temporary problem (the platform is busy or unreachable) is retried: five tries in all, waiting a little longer each time. */
+    public int $tries = 5;
 
     public int $timeout = 900;
+
+    /** Seconds to wait before the next try, by how many tries have been made. */
+    public function backoff(): array
+    {
+        return [60, 300, 900, 1800];
+    }
+
+    /** Is this likely to pass by itself? Then the sync waits and tries again where it stopped; anything else is a real failure. */
+    protected function isTemporary(Throwable $e): bool
+    {
+        return ($e instanceof IntegrationException && $e->temporary) || $e instanceof ConnectionException || $e instanceof DeadlockException;
+    }
+
+    /** The job died without handling its own failure (a timeout, the worker was stopped): the sync must not stay "running" for ever. */
+    public function failed(?Throwable $e): void
+    {
+        $sync = IntegrationSync::withoutGlobalScope('company')->find($this->syncId);
+        if (! $sync || $sync->status !== 'running') {
+            return;
+        }
+        $message = 'The sync stopped unexpectedly'.($e ? ': '.mb_substr($e->getMessage(), 0, 200) : '.').' Press Sync now to start it again.';
+        $sync->forceFill(['status' => 'failed', 'error' => $message, 'finished_at' => now()])->save();
+        Integration::withoutGlobalScope('company')->whereKey($sync->integration_id)->update(['status' => 'ERROR', 'last_error' => $message]);
+    }
 
     public function __construct(public int $syncId) {}
 
@@ -91,6 +120,14 @@ class SyncIntegrationJob implements ShouldQueue
             }
             $integration->forceFill(['status' => 'connected', 'last_error' => null, 'last_synced_at' => $sync->started_at])->save();
         } catch (Throwable $e) {
+            // a temporary problem: keep what has been done, wait, and carry on from the same place (not under the sync driver, where nothing can be queued again)
+            if ($this->isTemporary($e) && $this->attempts() < $this->tries && config('queue.default') !== 'sync') {
+                $wait = $this->backoff()[min($this->attempts() - 1, 3)];
+                $sync->forceFill($stats + ['cursor' => $cursor, 'error' => 'Temporary problem, trying again in '.round($wait / 60).' minute(s): '.mb_substr($e->getMessage(), 0, 200)])->save();
+                $this->release($wait);
+
+                return;
+            }
             $message = $e instanceof IntegrationException ? $e->getMessage() : 'Something went wrong while importing. '.mb_substr($e->getMessage(), 0, 200);
             report($e);
             $sync->forceFill($stats + ['status' => 'failed', 'error' => $message, 'finished_at' => now()])->save();
@@ -128,12 +165,12 @@ class SyncIntegrationJob implements ShouldQueue
         $audience = $integration->setting('export_audience') ?: (($l = $integration->setting('export_list_id')) ? ['lists' => [$l]] : []);
         $lists = (array) ($audience['lists'] ?? []);
         $tags = (array) ($audience['tags'] ?? []);
-        $segments = \App\Models\Segment::withoutGlobalScope('company')->where('company_id', $integration->company_id)->whereIn('id', (array) ($audience['segments'] ?? []))->get();
+        $segments = Segment::withoutGlobalScope('company')->where('company_id', $integration->company_id)->whereIn('id', (array) ($audience['segments'] ?? []))->get();
         for ($batch = 0; $batch < self::PAGES_PER_JOB; $batch++) {
             $people = Person::withoutGlobalScope('company')->where('company_id', $integration->company_id)->where('id', '>', $afterId)
                 ->whereNotNull('email')->where('email', '!=', '')
                 ->when($sync->since && ! $integration->setting('export_all'), fn ($q) => $q->where('updated_at', '>=', $sync->since)) // export_all: everyone, once
-                ->when($audience, fn ($q) => $q->where(function ($any) use ($lists, $tags, $segments, $integration) {
+                ->when($audience, fn ($q) => $q->where(function ($any) use ($lists, $tags, $segments) {
                     $any->whereRaw('1 = 0'); // each chosen kind adds its people
                     if ($lists) {
                         $any->orWhereHas('lists', fn ($l) => $l->whereIn('people_lists.id', $lists));
@@ -142,7 +179,7 @@ class SyncIntegrationJob implements ShouldQueue
                         $any->orWhereHas('tags', fn ($t) => $t->whereIn('tags.id', $tags));
                     }
                     foreach ($segments as $segment) {
-                        $any->orWhereIn('people.id', \App\Services\SegmentQuery::forSegment($segment)->select('people.id'));
+                        $any->orWhereIn('people.id', SegmentQuery::forSegment($segment)->select('people.id'));
                     }
                 }))
                 ->orderBy('id')->limit(self::EXPORT_BATCH)->get();

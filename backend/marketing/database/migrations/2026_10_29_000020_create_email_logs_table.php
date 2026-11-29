@@ -32,6 +32,7 @@ return new class extends Migration
             $table->dateTime('deleted_at')->nullable();
 
             $table->index(['company_id', 'status']);
+            $table->index('created_at'); // the nightly clean-up (data:prune) deletes by date
         });
     }
 

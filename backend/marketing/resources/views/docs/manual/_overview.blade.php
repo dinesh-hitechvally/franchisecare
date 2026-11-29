@@ -12,7 +12,7 @@
     <div class="card"><h3>Reports</h3><p>Delivered, skipped, failed, opened, clicked: per campaign and over time.</p></div>
   </div>
 
-  <div class="note"><b>Your data is yours alone.</b> Everything belongs to your company. Signing up creates a company and its first user; everyone you add to the company has full access to it, and nobody outside it can ever see it.</div>
+  <div class="note"><b>Your data is yours alone.</b> Everything belongs to your company. Signing up creates a company and its first user; the first user is its owner. Everyone you add gets a role that says what they may do, and nobody outside the company can ever see its data.</div>
 
   <h3>How this manual is organised</h3>
   <ol>

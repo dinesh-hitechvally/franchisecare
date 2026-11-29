@@ -61,6 +61,7 @@ class AttachmentTest extends TestCase
         $raw2 = Mail::mailer()->getSymfonyTransport()->messages()->map(fn ($m) => $m->toString())->implode("\n");
         $this->assertStringNotContainsString('guide.pdf', $raw2);
     }
+
     public function test_a_forms_auto_reply_carries_its_attachments(): void
     {
         $h = $this->owner();
@@ -72,13 +73,14 @@ class AttachmentTest extends TestCase
         $this->assertSame(['brochure.pdf'], array_column($form->json('autoreply_attachments'), 'name')); // unknown tokens are dropped
 
         $this->postJson('/api/public/forms/'.$form->json('slug'), ['email' => 'p@x.com'])->assertOk();
-        $raw = Mail::mailer()->getSymfonyTransport()->messages()->map(fn ($m) => $m->toString())->implode("
-");
+        $raw = Mail::mailer()->getSymfonyTransport()->messages()->map(fn ($m) => $m->toString())->implode('
+');
         $this->assertStringContainsString('filename=brochure.pdf', $raw);
 
         $off = $this->putJson('/api/forms/'.$form->json('id'), ['name' => 'F', 'autoreply' => false, 'autoreply_attachments' => [['token' => $token]]], $h)->assertOk();
         $this->assertEmpty($off->json('autoreply_attachments'));
     }
+
     public function test_campaign_attachments_go_with_the_campaign_and_the_test_email(): void
     {
         $h = $this->owner();
@@ -89,13 +91,13 @@ class AttachmentTest extends TestCase
         $id = $id->json('id');
 
         $this->postJson("/api/campaigns/$id/test", ['to' => 'me@x.com'], $h)->assertOk();
-        $this->assertStringContainsString('filename=offer.pdf', Mail::mailer()->getSymfonyTransport()->messages()->map(fn ($m) => $m->toString())->implode("
-"));
+        $this->assertStringContainsString('filename=offer.pdf', Mail::mailer()->getSymfonyTransport()->messages()->map(fn ($m) => $m->toString())->implode('
+'));
 
         Mail::mailer()->getSymfonyTransport()->flush();
         $this->postJson("/api/campaigns/$id/send", [], $h)->assertOk();
-        $this->assertStringContainsString('filename=offer.pdf', Mail::mailer()->getSymfonyTransport()->messages()->map(fn ($m) => $m->toString())->implode("
-"));
+        $this->assertStringContainsString('filename=offer.pdf', Mail::mailer()->getSymfonyTransport()->messages()->map(fn ($m) => $m->toString())->implode('
+'));
 
         // SMS campaigns never keep attachments
         $sms = $this->postJson('/api/campaigns', ['name' => 'T', 'type' => 'sms', 'body' => 'hi', 'attachments' => [$up]], $h)->assertCreated();

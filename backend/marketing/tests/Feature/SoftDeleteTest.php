@@ -4,10 +4,11 @@ namespace Tests\Feature;
 
 use App\Jobs\SendMessageJob;
 use App\Models\Campaign;
-use App\Models\Person;
-use App\Models\PeopleList;
 use App\Models\EmailLog;
-use App\Models\Tag;
+use App\Models\PeopleList;
+use App\Models\Person;
+use App\Services\MessageRenderer;
+use App\Services\Sms\SmsManager;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Schema;
 use Tests\TestCase;
@@ -34,7 +35,7 @@ class SoftDeleteTest extends TestCase
 
         $this->assertSame(0, Person::withoutGlobalScope('company')->count());
         $this->assertNotNull(Person::withoutGlobalScope('company')->withTrashed()->find($id)->deleted_at);
-        $this->assertSame(0, $this->getJson("/api/people", $h)->assertOk()->json("total"));
+        $this->assertSame(0, $this->getJson('/api/people', $h)->assertOk()->json('total'));
     }
 
     public function test_a_deleted_email_name_or_field_can_be_used_again(): void
@@ -78,7 +79,7 @@ class SoftDeleteTest extends TestCase
         $log = EmailLog::withoutGlobalScopes()->create(['company_id' => $camp->company_id, 'campaign_id' => $camp->id, 'person_id' => $cid, 'recipient' => 'a@x.com', 'status' => 'QUEUED', 'track_token' => str_repeat('t', 40)]);
 
         $this->deleteJson("/api/campaigns/{$camp->id}", [], $h)->assertNoContent();
-        (new SendMessageJob($log->id))->handle(app(\App\Services\MessageRenderer::class), app(\App\Services\Sms\SmsManager::class));
+        (new SendMessageJob($log->id))->handle(app(MessageRenderer::class), app(SmsManager::class));
 
         $log->refresh();
         $this->assertSame('SKIPPED', $log->status);

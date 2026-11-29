@@ -5,6 +5,9 @@ namespace App\Services\Integrations;
 use App\Jobs\SyncIntegrationJob;
 use App\Models\Integration;
 use App\Models\IntegrationSync;
+use Illuminate\Contracts\Cache\LockTimeoutException;
+use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Cache;
 
 class Syncs
 {
@@ -26,6 +29,23 @@ class Syncs
      */
     public static function start(Integration $integration, string $trigger = 'manual', bool $full = false): array
     {
+        // checking for a running sync and starting one happen under one lock, so two clicks at the same moment cannot start two
+        $lock = Cache::lock('integration-sync-start:'.$integration->id, 10);
+        try {
+            $lock->block(5);
+        } catch (LockTimeoutException) {
+            return self::running($integration) ? [self::running($integration), false] : throw new \RuntimeException('Another sync is being started. Try again in a moment.');
+        }
+
+        try {
+            return self::begin($integration, $trigger, $full);
+        } finally {
+            $lock->release();
+        }
+    }
+
+    protected static function begin(Integration $integration, string $trigger, bool $full): array
+    {
         if ($running = self::running($integration)) {
             return [$running, false];
         }
@@ -43,7 +63,7 @@ class Syncs
     }
 
     /** The connections that are due for their automatic sync, and have none running. */
-    public static function due(): \Illuminate\Support\Collection
+    public static function due(): Collection
     {
         return Integration::withoutGlobalScope('company')->where('status', 'CONNECTED')->whereNotNull('last_synced_at')->get()
             ->filter(function (Integration $i) {

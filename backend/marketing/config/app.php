@@ -3,6 +3,12 @@
 return [
 
     /*
+    | Requests a minute each signed-in person may make to the dashboard API (API_RATE_LIMIT).
+    */
+
+    'api_rate_limit' => (int) env('API_RATE_LIMIT', 600),
+
+    /*
     |--------------------------------------------------------------------------
     | Application Name
     |--------------------------------------------------------------------------

@@ -2,21 +2,21 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\PushDevice;
 use App\Models\PeopleList;
 use App\Models\Person;
+use App\Models\PushDevice;
 use App\Models\PushLog;
 use App\Models\Segment;
 use App\Models\Tag;
-use App\Services\SegmentQuery;
-use App\Services\Push\PushManager;
-use App\Services\SendLog;
-use Illuminate\Support\Str;
 use App\Services\Push\Fcm;
 use App\Services\Push\PushException;
+use App\Services\Push\PushManager;
 use App\Services\PushSettings;
+use App\Services\SegmentQuery;
+use App\Services\SendLog;
 use App\Support\ApiResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Str;
 
 /** Settings → Push notifications: how to connect websites and apps, the sending mode, and the registered devices. */
 class PushController extends Controller

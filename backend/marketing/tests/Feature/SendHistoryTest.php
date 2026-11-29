@@ -6,6 +6,7 @@ use App\Models\Company;
 use App\Models\EmailLog;
 use App\Services\SendLog;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Http;
 use RuntimeException;
 use Tests\TestCase;
 
@@ -124,6 +125,7 @@ class SendHistoryTest extends TestCase
         $this->assertSame([], $this->history($h2));
         $this->getJson("/api/logs/sms/$id", $h2)->assertNotFound();
     }
+
     public function test_only_log_only_services_are_marked_logged_and_the_default_server_sends_or_fails(): void
     {
         $h = $this->owner();
@@ -136,7 +138,7 @@ class SendHistoryTest extends TestCase
         config(['mail.default' => 'log', 'mail.server_command' => '/nonexistent/sendmail']);
         $this->getJson('/api/config/email', $h)->assertJsonPath('default_ready', false)->assertJsonPath('active', 'default');
         $res = $this->postJson('/api/config/email/test', ['to' => 'me@x.com'], $h)->assertStatus(422);
-        $this->assertStringContainsString("mail program was not found", $res->json('message'));
+        $this->assertStringContainsString('mail program was not found', $res->json('message'));
         $row = $this->history($h, '?channel=email')[0];
         $this->assertSame(['FAILED', 'default'], [$row['status'], $row['service']]);
         $this->assertStringContainsString('/nonexistent/sendmail', $row['error']);
@@ -166,7 +168,7 @@ class SendHistoryTest extends TestCase
         $this->assertSame('SENT', $this->history($h, '?channel=email&search=me2')[0]['status']);
 
         // a connected SMS service: sent
-        \Illuminate\Support\Facades\Http::fake(['rest.nexmo.com/*' => \Illuminate\Support\Facades\Http::response(['messages' => [['status' => '0', 'message-id' => 'V1']]])]);
+        Http::fake(['rest.nexmo.com/*' => Http::response(['messages' => [['status' => '0', 'message-id' => 'V1']]])]);
         $this->putJson('/api/config/sms/connections/vonage', ['api_key' => 'k', 'api_secret' => 's', 'from' => 'Acme', 'activate' => true], $h)->assertOk();
         $this->postJson('/api/config/sms/test', ['to' => '+61400000001'], $h)->assertOk();
         $this->assertSame('SENT', $this->history($h, '?search=61400000001')[0]['status']);
@@ -189,11 +191,12 @@ class SendHistoryTest extends TestCase
         $id = $this->postJson('/api/campaigns', ['name' => 'C', 'type' => 'email', 'subject' => 'S', 'body' => '<p>x</p>'], $h)->json('id');
         $this->postJson("/api/campaigns/$id/send", [], $h)->assertOk();
 
-        $log = \App\Models\EmailLog::first();
+        $log = EmailLog::first();
         $this->assertSame('FAILED', $log->status);
         $this->assertStringContainsString('mail program was not found', $log->error);
         $this->getJson("/api/campaigns/$id", $h)->assertJsonPath('status', 'FAILED');
     }
+
     public function test_errors_are_in_the_history_with_advice_on_what_to_do(): void
     {
         $h = $this->owner();

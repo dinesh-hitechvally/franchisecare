@@ -2,15 +2,16 @@
 
 namespace App\Models;
 
+use App\Casts\Upper;
 use App\Models\Concerns\Auditable;
-use Illuminate\Database\Eloquent\SoftDeletes;
 use App\Models\Concerns\BelongsToCompany;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 /** A custom data field a company keeps on its people (e.g. "Company name", "Plan"). */
 class PersonField extends Model
 {
-    use BelongsToCompany, SoftDeletes, Auditable;
+    use Auditable, BelongsToCompany, SoftDeletes;
 
     public const TYPES = ['text', 'textarea', 'number', 'date', 'dropdown', 'radio', 'checkbox'];
 
@@ -18,7 +19,7 @@ class PersonField extends Model
 
     protected function casts(): array
     {
-        return ['type' => \App\Casts\Upper::class, 'options' => 'array'];
+        return ['type' => Upper::class, 'options' => 'array'];
     }
 
     public function values()

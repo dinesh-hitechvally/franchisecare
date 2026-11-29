@@ -2,23 +2,32 @@
 
 namespace App\Http\Controllers;
 
-use App\Support\ApiResponse;
 use App\Jobs\SendCampaignJob;
 use App\Models\Campaign;
-use App\Models\Person;
+use App\Models\Company;
+use App\Models\Integration;
 use App\Models\PeopleList;
+use App\Models\Person;
 use App\Models\PushDevice;
 use App\Models\PushLog;
-use App\Services\Push\PushException;
-use App\Services\Push\PushManager;
-use Illuminate\Support\Str;
+use App\Models\Segment;
+use App\Models\SocialLog;
+use App\Models\Tag;
 use App\Services\Attachments;
 use App\Services\CompanyMailer;
-use App\Services\SendLog;
+use App\Services\Integrations\IntegrationException;
+use App\Services\Integrations\MessagingProvider;
+use App\Services\Integrations\Providers;
+use App\Services\MailSettings;
 use App\Services\MessageRenderer;
+use App\Services\Push\PushException;
+use App\Services\Push\PushManager;
+use App\Services\PushSettings;
+use App\Services\SendLog;
 use App\Services\Sms\SmsManager;
+use App\Support\ApiResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Str;
 
 class CampaignController extends Controller
 {
@@ -138,12 +147,12 @@ class CampaignController extends Controller
             if (! trim((string) $campaign->push_url)) {
                 $warnings[] = 'No link is set, so a tap on the notification only opens your website’s home page or the app.';
             }
-            $company = \App\Models\Company::find($campaign->company_id);
-            if ($company && \App\Services\PushSettings::mode($company) === 'log') {
+            $company = Company::find($campaign->company_id);
+            if ($company && PushSettings::mode($company) === 'log') {
                 $warnings[] = 'Push is in test mode (Settings → Push notifications): the notifications are written to the log and nothing reaches a device.';
             }
         } elseif ($campaign->isSocial()) {
-            $provider = \App\Services\Integrations\Providers::find($campaign->type);
+            $provider = Providers::find($campaign->type);
             if (! $campaign->socialAccount()) {
                 $warnings[] = 'The account this campaign sends through is not connected. Choose one (Integrations → Connections) before sending.';
             }
@@ -165,8 +174,8 @@ class CampaignController extends Controller
             if (preg_match('~https?://(localhost|127\.0\.0\.1|[^/"\']*\.test\b)~i', (string) $campaign->body)) {
                 $warnings[] = 'The email links to a local address (localhost) that recipients cannot open.';
             }
-            $company = \App\Models\Company::find($campaign->company_id);
-            if ($company && ! $company->from_email && \App\Services\MailSettings::activeKey($company) === 'default') {
+            $company = Company::find($campaign->company_id);
+            if ($company && ! $company->from_email && MailSettings::activeKey($company) === 'default') {
                 $warnings[] = 'No sender address is set (Settings → Email sending), so mail may be rejected or marked as spam.';
             }
         } else {
@@ -190,7 +199,7 @@ class CampaignController extends Controller
         $devices = fn () => PushDevice::where('status', 'ACTIVE')->when($campaign->push_platform, fn ($q, $p) => $q->where('platform', strtoupper($p)));
         $total = $devices()->count();
         $out = $devices()->whereHas('person', fn ($q) => $q->where('people.is_subscribed', false))->count();
-        $company = \App\Models\Company::find($campaign->company_id);
+        $company = Company::find($campaign->company_id);
 
         $warnings = [];
         if (! trim((string) $campaign->subject)) {
@@ -202,7 +211,7 @@ class CampaignController extends Controller
         if ($total > 0 && $total === $out) {
             $warnings[] = 'Every registered device belongs to someone who unsubscribed.';
         }
-        if ($company && \App\Services\PushSettings::mode($company) === 'log') {
+        if ($company && PushSettings::mode($company) === 'log') {
             $warnings[] = 'Push is in test mode (Settings → Push notifications): the notifications are written to the log and nothing reaches a device.';
         }
 
@@ -282,17 +291,17 @@ class CampaignController extends Controller
     protected function testSocial(string $to, Campaign $campaign, $company, MessageRenderer $renderer)
     {
         $account = $campaign->socialAccount();
-        $provider = $account ? \App\Services\Integrations\Providers::find($account->provider) : null;
-        abort_unless($provider instanceof \App\Services\Integrations\MessagingProvider, 422, 'Choose the connected account this campaign sends through first.');
+        $provider = $account ? Providers::find($account->provider) : null;
+        abort_unless($provider instanceof MessagingProvider, 422, 'Choose the connected account this campaign sends through first.');
 
         $text = '[TEST] '.$renderer->renderSms((string) $campaign->body, $company, new Person(['first_name' => 'Test', 'last_name' => 'User']));
-        $log = \App\Models\SocialLog::create([
+        $log = SocialLog::create([
             'company_id' => $company->id, 'platform' => $campaign->type, 'integration_id' => $account->id, 'recipient' => trim($to), 'body' => $text, 'status' => 'QUEUED', 'source' => 'test', 'service' => 'social',
         ]);
         try {
             $id = $provider->deliver($account, trim($to), mb_substr($text, 0, $provider->maxLength()), ['template' => $campaign->social_template]);
             $log->update(['status' => 'SENT', 'sent_at' => now(), 'provider_id' => $id !== '' ? mb_substr($id, 0, 255) : null]);
-        } catch (\App\Services\Integrations\IntegrationException $e) {
+        } catch (IntegrationException $e) {
             $log->update(['status' => 'FAILED', 'error' => mb_substr($e->getMessage(), 0, 1000)]);
             abort(422, $e->getMessage());
         }
@@ -317,7 +326,7 @@ class CampaignController extends Controller
             ]);
             try {
                 $id = PushManager::send($company, $device, ['title' => $title, 'body' => $text, 'url' => $campaign->push_url ? url("/api/push/c/{$log->token}") : null, 'image' => $campaign->push_image]);
-                $log->update(['status' => \App\Services\SendLog::deliveredStatus($company, 'push'), 'sent_at' => now(), 'provider_id' => $id ? mb_substr($id, 0, 255) : null]);
+                $log->update(['status' => SendLog::deliveredStatus($company, 'push'), 'sent_at' => now(), 'provider_id' => $id ? mb_substr($id, 0, 255) : null]);
             } catch (PushException $e) {
                 $log->update(['status' => 'FAILED', 'error' => mb_substr($e->getMessage(), 0, 1000)]);
                 $error ??= $e->getMessage();
@@ -363,14 +372,14 @@ class CampaignController extends Controller
             $data['push_all_devices'] = false;
             $data['push_platform'] = null;
         }
-        if (in_array($data['type'], \App\Models\SocialLog::PLATFORMS, true)) {
+        if (in_array($data['type'], SocialLog::PLATFORMS, true)) {
             // the connected page / number it goes out through: the one chosen, or the only one connected
-            $accounts = \App\Models\Integration::where('provider', $data['type'])->where('status', 'CONNECTED')->get();
+            $accounts = Integration::where('provider', $data['type'])->where('status', 'CONNECTED')->get();
             $account = ! empty($data['social_account_id']) ? $accounts->firstWhere('id', (int) $data['social_account_id']) : ($accounts->count() === 1 ? $accounts->first() : null);
-            abort_unless($account, 422, $accounts->isEmpty() ? 'Connect a '.\App\Services\Integrations\Providers::find($data['type'])->label().' account first (Integrations → Connections).' : 'Choose which connected account to send through.');
+            abort_unless($account, 422, $accounts->isEmpty() ? 'Connect a '.Providers::find($data['type'])->label().' account first (Integrations → Connections).' : 'Choose which connected account to send through.');
             $data['social_account_id'] = $account->id;
             $data['social_template'] = $data['type'] === 'whatsapp' ? (trim((string) ($data['social_template'] ?? '')) ?: null) : null;
-            abort_if(mb_strlen($data['body']) > \App\Services\Integrations\Providers::find($data['type'])->maxLength(), 422, 'The message is too long for '.\App\Services\Integrations\Providers::find($data['type'])->label().'.');
+            abort_if(mb_strlen($data['body']) > Providers::find($data['type'])->maxLength(), 422, 'The message is too long for '.Providers::find($data['type'])->label().'.');
         } else {
             $data['social_account_id'] = $data['social_template'] = null;
         }
@@ -378,11 +387,11 @@ class CampaignController extends Controller
 
         // one audience source at a time: a segment wins over a tag, a tag over a list
         if (! empty($data['segment_id'])) {
-            abort_unless(\App\Models\Segment::whereKey($data['segment_id'])->exists(), 422, 'Invalid segment.');
+            abort_unless(Segment::whereKey($data['segment_id'])->exists(), 422, 'Invalid segment.');
             $data['people_list_id'] = $data['tag_id'] = null;
         }
         if (! empty($data['tag_id'])) {
-            abort_unless(\App\Models\Tag::whereKey($data['tag_id'])->exists(), 422, 'Invalid tag.');
+            abort_unless(Tag::whereKey($data['tag_id'])->exists(), 422, 'Invalid tag.');
             $data['people_list_id'] = null;
         }
         if (! empty($data['people_list_id'])) {

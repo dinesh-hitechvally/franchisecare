@@ -2,7 +2,10 @@
 
 namespace App\Services;
 
+use App\Models\Company;
+use App\Models\User;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\Pivot;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
@@ -70,7 +73,7 @@ class History
     }
 
     /** @param  list<string>|null  $changed  columns that changed (updates only) */
-    public static function record(string $action, Model $m, ?array $changed = null, ?\App\Models\User $actor = null): void
+    public static function record(string $action, Model $m, ?array $changed = null, ?User $actor = null): void
     {
         try {
             $company = self::companyOf($m);
@@ -99,7 +102,7 @@ class History
     protected static function snapshot(Model $m): array
     {
         $row = null;
-        if ($m->getKey() !== null && ! ($m instanceof \Illuminate\Database\Eloquent\Relations\Pivot)) {
+        if ($m->getKey() !== null && ! ($m instanceof Pivot)) {
             $row = DB::table($m->getTable())->where($m->getKeyName(), $m->getKey())->first();
         }
         $row = $row ? (array) $row : $m->getAttributes();
@@ -165,7 +168,7 @@ class History
             return $m->auditCompanyId();
         }
 
-        return $m instanceof \App\Models\Company ? $m->getKey() : $m->company_id;
+        return $m instanceof Company ? $m->getKey() : $m->company_id;
     }
 
     public static function typeOf(Model $m): string

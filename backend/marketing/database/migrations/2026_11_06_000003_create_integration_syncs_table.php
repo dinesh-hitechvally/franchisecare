@@ -32,6 +32,7 @@ return new class extends Migration
             $table->index(['company_id', 'status']);
             $table->unsignedInteger('exported')->default(0);      // two-way connections: people sent to the platform
             $table->unsignedInteger('export_failed')->default(0); // ... and how many the platform refused
+            $table->index('created_at'); // the nightly clean-up (data:prune) deletes by date
         });
     }
 

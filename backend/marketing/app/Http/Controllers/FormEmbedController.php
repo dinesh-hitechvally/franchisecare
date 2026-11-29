@@ -4,7 +4,6 @@ namespace App\Http\Controllers;
 
 use App\Models\Form;
 use App\Services\FormEmbed;
-use Illuminate\Http\Request;
 
 /**
  * The one-script embed, like the ones email-marketing tools give out. A website adds the script once, and a placeholder wherever a form should appear:

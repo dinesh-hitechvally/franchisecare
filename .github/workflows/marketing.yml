@@ -1,0 +1,105 @@
+name: Marketing
+
+# Checks for the marketing app (backend/marketing and frontend/marketing). The other apps in this repository are not touched by it.
+on:
+  push:
+    branches: [main, dinesh]
+    paths: ['backend/marketing/**', 'frontend/marketing/**', '.github/workflows/marketing.yml']
+  pull_request:
+    paths: ['backend/marketing/**', 'frontend/marketing/**', '.github/workflows/marketing.yml']
+
+concurrency:
+  group: marketing-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend:
+    name: Backend tests (${{ matrix.db }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        db: [sqlite, mysql] # the tests are fast on SQLite, but production runs MySQL: both must pass
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: root
+          MYSQL_DATABASE: marketing_test
+        ports: ['3306:3306']
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -proot"
+          --health-interval=5s --health-timeout=5s --health-retries=20
+    defaults:
+      run:
+        working-directory: backend/marketing
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # the style check compares with the main branch
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: mbstring, intl, bcmath, pdo_sqlite, pdo_mysql, gd, zip
+          coverage: none
+          tools: composer:v2
+
+      - name: Cache Composer packages
+        uses: actions/cache@v4
+        with:
+          path: ~/.composer/cache
+          key: composer-${{ hashFiles('backend/marketing/composer.lock') }}
+
+      - run: composer install --prefer-dist --no-interaction --no-progress
+      - run: cp .env.example .env && php artisan key:generate
+
+      - name: Known security advisories in the packages
+        if: matrix.db == 'sqlite'
+        run: composer audit --no-interaction
+
+      - name: Code style (only the files this change touches)
+        if: matrix.db == 'sqlite'
+        run: ./vendor/bin/pint --test --diff=origin/${{ github.base_ref || 'main' }}
+
+      - name: Static analysis (Larastan; the baseline holds what was already there, so only new problems fail)
+        if: matrix.db == 'sqlite'
+        run: ./vendor/bin/phpstan analyse --no-progress --memory-limit=1G
+
+      - name: Tests
+        run: php artisan test
+        env:
+          DB_CONNECTION: ${{ matrix.db }}
+          DB_HOST: 127.0.0.1
+          DB_PORT: 3306
+          DB_DATABASE: ${{ matrix.db == 'mysql' && 'marketing_test' || ':memory:' }}
+          DB_USERNAME: root
+          DB_PASSWORD: root
+
+  frontend:
+    name: Frontend build
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend/marketing
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: frontend/marketing/package-lock.json
+      - run: npm ci
+      - run: npm audit --omit=dev --audit-level=high
+      - run: npm run build
+
+  secrets:
+    name: Secret scan
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

@@ -15,7 +15,7 @@ class PersonSources
     /**
      * The person was seen on a platform (created from it, found on it, or sent to it). Options:
      *   integration_id, external_id, label, created (the person is new here), changed (an existing person was updated),
-     *   direction (in|out), action (to log a specific event), message, sync_id.
+     *   direction (in|out), action (to log a specific event), message, sync_id, row (the person's source row if already looked up; null if there is none).
      * A history line is written when the person is new, newly linked to this platform, changed, or when `action` says so.
      */
     public static function seen(Person $person, string $platform, array $o = []): void
@@ -26,7 +26,8 @@ class PersonSources
             // a connection has one row per person (its id may be learned later); anything else has one per id (each form)
             $keys = ['person_id' => $person->id, 'platform' => $platform, 'integration_id' => $integrationId] + ($integrationId ? [] : ['external_id' => $externalId]);
 
-            $row = PersonSource::withoutGlobalScope('company')->where($keys)->first() ?? new PersonSource;
+            // a caller that has already looked the row up passes it (or null for none) and saves the query
+            $row = (array_key_exists('row', $o) ? $o['row'] : PersonSource::withoutGlobalScope('company')->where($keys)->first()) ?? new PersonSource;
             $isNew = ! $row->exists;
             $row->forceFill($keys + ['company_id' => $person->company_id]);
             if ($externalId !== '') {

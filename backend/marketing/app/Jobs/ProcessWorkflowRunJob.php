@@ -2,11 +2,15 @@
 
 namespace App\Jobs;
 
+use App\Models\EmailLog;
+use App\Models\PeopleList;
 use App\Models\Person;
+use App\Models\SmsLog;
 use App\Models\Tag;
 use App\Models\Template;
 use App\Models\Workflow;
 use App\Models\WorkflowRun;
+use App\Services\Attachments;
 use App\Services\Automation;
 use App\Services\WebhookDispatcher;
 use Illuminate\Bus\Queueable;
@@ -124,12 +128,12 @@ class ProcessWorkflowRunJob implements ShouldQueue
                 $subject = $tpl->subject ?? ($step['subject'] ?? '');
                 $body = $tpl->body ?? ($step['body'] ?? '');
                 if ($email && $tpl) {
-                    $body .= \App\Services\Attachments::marker($tpl->attachments); // the template's files go out with it
+                    $body .= Attachments::marker($tpl->attachments); // the template's files go out with it
                 }
                 if ($body === '') {
                     return ['failed', 'Step has no template or message'];
                 }
-                $log = ($email ? \App\Models\EmailLog::class : \App\Models\SmsLog::class)::create([
+                $log = ($email ? EmailLog::class : SmsLog::class)::create([
                     'company_id' => $wf->company_id, 'workflow_id' => $wf->id, 'person_id' => $person->id,
                     'source' => 'automation', 'recipient' => $to, 'body' => $body, 'status' => 'QUEUED',
                 ] + ($email ? ['subject' => $subject] : []));
@@ -143,12 +147,12 @@ class ProcessWorkflowRunJob implements ShouldQueue
                 if (! $tag) {
                     return ['failed', 'Tag no longer exists'];
                 }
-                $step['type'] === 'add_tag' ? $person->tags()->syncWithoutDetaching([$tag->id]) : ($person->tags()->detach($tag->id) && \App\Services\Automation::fire('tag_removed', $person, ['id' => $tag->id])); // only when it was really on them, so a workflow that removes the tag it listens for cannot loop
+                $step['type'] === 'add_tag' ? $person->tags()->syncWithoutDetaching([$tag->id]) : ($person->tags()->detach($tag->id) && Automation::fire('tag_removed', $person, ['id' => $tag->id])); // only when it was really on them, so a workflow that removes the tag it listens for cannot loop
 
                 return ['done', ($step['type'] === 'add_tag' ? 'Added tag ' : 'Removed tag ').$tag->name];
 
             case 'add_to_list':
-                $list = \App\Models\PeopleList::withoutGlobalScope('company')->where('company_id', $wf->company_id)->find($step['list_id'] ?? 0);
+                $list = PeopleList::withoutGlobalScope('company')->where('company_id', $wf->company_id)->find($step['list_id'] ?? 0);
                 if (! $list) {
                     return ['failed', 'List no longer exists'];
                 }

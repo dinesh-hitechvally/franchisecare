@@ -2,12 +2,13 @@
 
 namespace Tests\Feature;
 
+use App\Jobs\SyncIntegrationJob;
+use App\Models\Company;
 use App\Models\Integration;
 use App\Models\IntegrationSync;
-use App\Models\PeopleList;
 use App\Models\Person;
-use App\Models\Tag;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\Client\Factory;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
@@ -42,7 +43,7 @@ class IntegrationsTest extends TestCase
     /** A new fake that replaces any earlier one (Http::fake keeps the first stub that matches, so a second call would not change anything). */
     protected function http(): void
     {
-        Http::swap(new \Illuminate\Http\Client\Factory);
+        Http::swap(new Factory);
     }
 
     /** The envelope itself: json() shows only what is inside it. */
@@ -179,7 +180,7 @@ class IntegrationsTest extends TestCase
 
     public function test_a_long_import_runs_in_chunks_and_still_imports_everyone_once(): void
     {
-        $pages = \App\Jobs\SyncIntegrationJob::PAGES_PER_JOB + 3; // more than one job's share
+        $pages = SyncIntegrationJob::PAGES_PER_JOB + 3; // more than one job's share
         $this->fakeWoo($pages, 100);
 
         $this->postJson('/api/integrations', ['provider' => 'woocommerce', 'url' => 'https://shop.test', 'consumer_key' => 'a', 'consumer_secret' => 'b'], $this->h)->assertCreated();
@@ -328,7 +329,7 @@ class IntegrationsTest extends TestCase
     public function test_existing_people_are_completed_never_overwritten_never_resubscribed_and_a_store_side_unsubscribe_is_honoured(): void
     {
         $this->fakeWoo(1, 1); // one customer: woo1@example.com, Woo1 Buyer, +61400000001
-        $mk = fn ($attrs) => (new Person)->forceFill(['company_id' => \App\Models\Company::value('id')] + $attrs)->save();
+        $mk = fn ($attrs) => (new Person)->forceFill(['company_id' => Company::value('id')] + $attrs)->save();
         $mk(['email' => 'woo1@example.com', 'first_name' => 'Kept', 'last_name' => null, 'phone' => null, 'is_subscribed' => false, 'source' => 'form']);
 
         $id = $this->postJson('/api/integrations', ['provider' => 'woocommerce', 'url' => 'https://shop.test', 'consumer_key' => 'a', 'consumer_secret' => 'b', 'subscribe_mode' => 'all', 'confirm_permission' => true], $this->h)->assertCreated()->json('id');

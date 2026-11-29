@@ -2,21 +2,23 @@
 
 namespace App\Models;
 
+use App\Casts\Upper;
 use App\Models\Concerns\Auditable;
-use Illuminate\Database\Eloquent\SoftDeletes;
 use App\Models\Concerns\BelongsToCompany;
+use App\Services\SegmentQuery;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Campaign extends Model
 {
-    use BelongsToCompany, SoftDeletes, Auditable;
+    use Auditable, BelongsToCompany, SoftDeletes;
 
     protected $guarded = ['id', 'company_id', 'status', 'started_at', 'completed_at', 'audience_skipped', 'audience_total'];
 
     protected function casts(): array
     {
         return [
-            'type' => \App\Casts\Upper::class, 'push_platform' => \App\Casts\Upper::class,
+            'type' => Upper::class, 'push_platform' => Upper::class,
             'design' => 'array', 'attachments' => 'array', 'push_all_devices' => 'boolean',
             'scheduled_at' => 'datetime',
             'started_at' => 'datetime',
@@ -103,7 +105,7 @@ class Campaign extends Model
     public function audienceQuery()
     {
         if ($this->segment_id && ($segment = Segment::withoutGlobalScope('company')->where('company_id', $this->company_id)->find($this->segment_id))) {
-            return \App\Services\SegmentQuery::forSegment($segment);
+            return SegmentQuery::forSegment($segment);
         }
 
         if ($this->tag_id) {

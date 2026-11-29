@@ -2,8 +2,8 @@
 
 namespace Tests\Feature;
 
-use App\Models\Person;
 use App\Models\EmailLog;
+use App\Models\Person;
 use App\Models\WorkflowRun;
 use App\Services\MessageRenderer;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -39,7 +39,7 @@ class AutomationTriggersTest extends TestCase
     }
 
     /** An active workflow that starts on $trigger and tags the person with $tagId when it runs. */
-    protected function workflow(string $trigger, array $config, int $tagId, array $steps = null): int
+    protected function workflow(string $trigger, array $config, int $tagId, ?array $steps = null): int
     {
         $id = $this->postJson('/api/workflows', [
             'name' => 'W '.$trigger, 'trigger_type' => $trigger, 'trigger_config' => $config, 'steps' => $steps ?? [['type' => 'add_tag', 'tag_id' => $tagId]],
@@ -65,8 +65,8 @@ class AutomationTriggersTest extends TestCase
     public function test_the_trigger_list_has_every_trigger_with_its_group(): void
     {
         $list = collect($this->getJson('/api/automation/triggers', $this->h)->assertOk()->json());
-        $this->assertSame(['person_created', 'list_joined', 'list_left', 'tag_added', 'tag_removed', 'form_submitted', 'unsubscribed', 'link_clicked', 'email_opened', 'date_reached', 'inactive'], $list->pluck('type')->all());
-        $this->assertSame(['People', 'Email activity', 'Time'], $list->pluck('group')->unique()->values()->all());
+        $this->assertSame(['person_created', 'list_joined', 'list_left', 'tag_added', 'tag_removed', 'form_submitted', 'unsubscribed', 'purchase_made', 'first_purchase', 'link_clicked', 'email_opened', 'date_reached', 'inactive'], $list->pluck('type')->all());
+        $this->assertSame(['People', 'Purchases', 'Email activity', 'Time'], $list->pluck('group')->unique()->values()->all());
         $this->assertSame('url', $list->firstWhere('type', 'link_clicked')['config']);
     }
 

@@ -2,20 +2,21 @@
 
 namespace App\Models;
 
+use App\Casts\Upper;
 use App\Models\Concerns\Auditable;
-use Illuminate\Database\Eloquent\SoftDeletes;
 use App\Models\Concerns\BelongsToCompany;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Workflow extends Model
 {
-    use BelongsToCompany, SoftDeletes, Auditable;
+    use Auditable, BelongsToCompany, SoftDeletes;
 
     protected $guarded = ['id', 'company_id', 'status'];
 
     protected function casts(): array
     {
-        return ['status' => \App\Casts\Upper::class, 'trigger_config' => 'array', 'steps' => 'array'];
+        return ['status' => Upper::class, 'trigger_config' => 'array', 'steps' => 'array'];
     }
 
     public function runs()

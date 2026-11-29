@@ -92,7 +92,9 @@ class WixProvider extends ApiProvider
             $customers[] = $this->customer(
                 $c['id'] ?? '', $email, $info['name']['first'] ?? null, $info['name']['last'] ?? null,
                 $c['primaryInfo']['phone'] ?? $this->firstOf($info['phones']['items'] ?? [], 'phone'),
-                match ($status) { 'SUBSCRIBED' => 'subscribed', 'UNSUBSCRIBED' => 'unsubscribed', '' => null, default => 'none' },
+                match ($status) {
+                    'SUBSCRIBED' => 'subscribed', 'UNSUBSCRIBED' => 'unsubscribed', '' => null, default => 'none'
+                },
             );
         }
         $count = count($body['contacts'] ?? []);

@@ -28,7 +28,7 @@ class FormPushFieldTest extends TestCase
         $this->h = ['Authorization' => 'Bearer '.$token, 'Accept' => 'application/json'];
     }
 
-    protected function form(array $extra = [], array $fields = null): string
+    protected function form(array $extra = [], ?array $fields = null): string
     {
         $fields ??= [['type' => 'email', 'label' => 'Email', 'required' => true], ['type' => 'push', 'label' => 'Send me notifications on this device']];
         $slug = $this->postJson('/api/forms', array_merge(['name' => 'News', 'type' => 'newsletter', 'save_person' => true, 'fields' => $fields], $extra), $this->h)->assertCreated()->json('slug');
