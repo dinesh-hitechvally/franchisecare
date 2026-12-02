@@ -71,6 +71,10 @@ const routes = [
     beforeEnter: (to) => (to.query.integration_id ? { path: `/integrations/${to.query.integration_id}/history`, replace: true } : true) }, // old links with ?integration_id=
   { path: '/integrations/:id(\\d+)/history', component: () => import('./views/IntegrationSyncs.vue'), meta: { parent: '/integrations/connected' } },
 
+  // Scrap: people an outside scraper sent, and how they are treated
+  { path: '/scrap', component: () => import('./views/ScrapLog.vue') },
+  { path: '/scrap/settings', component: () => import('./views/ScrapSettings.vue'), meta: { parent: '/scrap' } },
+
   // Analytics
   { path: '/analytics', redirect: '/analytics/overview' },
   { path: '/analytics/overview', component: () => import('./views/AnalyticsOverview.vue') },
@@ -114,7 +118,7 @@ const routes = [
 const router = createRouter({ history: createWebHistory(), routes })
 
 // the parts of the app only admins and the owner may open (the server refuses everyone else as well)
-const ADMIN_AREAS = ['/integrations', '/automation/webhooks', '/settings/company', '/settings/email', '/settings/sms', '/settings/push', '/settings/users', '/settings/api']
+const ADMIN_AREAS = ['/integrations', '/automation/webhooks', '/settings/company', '/settings/email', '/settings/sms', '/settings/push', '/settings/users', '/settings/api', '/scrap/settings']
 
 router.beforeEach(async (to) => {
   const auth = useAuth()

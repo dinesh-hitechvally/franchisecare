@@ -26,3 +26,6 @@ Schedule::command('sanctum:prune-expired --hours=24')->daily();
 
 // connected stores (Shopify, WooCommerce, WordPress, Magento): each connection syncs at its own pace; this only starts the ones that are due
 Schedule::command('integrations:sync')->everyFifteenMinutes()->withoutOverlapping();
+
+// the websites listed under Scrap are searched for contact details by the companies that chose to search automatically
+Schedule::command('scrape:crawl')->hourly()->withoutOverlapping();

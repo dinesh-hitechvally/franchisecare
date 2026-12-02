@@ -31,6 +31,8 @@ use App\Http\Controllers\PublicController;
 use App\Http\Controllers\PushController;
 use App\Http\Controllers\PushPublicController;
 use App\Http\Controllers\ReportController;
+use App\Http\Controllers\ScrapeController;
+use App\Http\Controllers\ScrapeDomainController;
 use App\Http\Controllers\SegmentController;
 use App\Http\Controllers\SettingsController;
 use App\Http\Controllers\SubscriptionController;
@@ -88,6 +90,11 @@ Route::prefix('v1')->middleware(['auth:sanctum', 'throttle:120,1'])->group(funct
 Route::middleware(['auth:sanctum', 'no.integration', 'throttle:api', 'can.write', 'log.activity'])->group(function () {
     Route::get('me', [AuthController::class, 'me']);
     Route::put('account', [AccountController::class, 'update']);
+    Route::get('scrape/logs', [ScrapeController::class, 'logs']);
+    Route::get('scrape/summary', [ScrapeController::class, 'summary']);
+    Route::get('scrape/settings', [ScrapeController::class, 'settings']);
+    Route::get('scrape/domains', [ScrapeDomainController::class, 'index']);
+    Route::get('scrape/found', [ScrapeDomainController::class, 'found']);
     Route::get('two-factor', [TwoFactorController::class, 'show']);
     Route::put('two-factor/preferences', [TwoFactorController::class, 'preferences']);
     Route::delete('two-factor', [TwoFactorController::class, 'disable'])->middleware('throttle:10,1');
@@ -227,6 +234,13 @@ Route::middleware(['auth:sanctum', 'no.integration', 'throttle:api', 'can.write'
         Route::apiResource('integrations', IntegrationController::class)->only(['update', 'destroy']);
 
         Route::apiResource('api-keys', ApiKeyController::class)->only(['index', 'store', 'destroy']);
+        Route::put('scrape/settings', [ScrapeController::class, 'update']);
+        Route::post('scrape/domains', [ScrapeDomainController::class, 'store'])->middleware('throttle:20,1');
+        Route::put('scrape/domains/{domain}', [ScrapeDomainController::class, 'update']);
+        Route::delete('scrape/domains/{domain}', [ScrapeDomainController::class, 'destroy']);
+        Route::post('scrape/domains/{domain}/crawl', [ScrapeDomainController::class, 'crawl'])->middleware('throttle:30,1');
+        Route::post('scrape/domains/{domain}/block', [ScrapeDomainController::class, 'block']);
+        Route::post('scrape/crawl', [ScrapeDomainController::class, 'crawlAll'])->middleware('throttle:5,1');
         Route::apiResource('users', UserController::class)->except('show');
         Route::delete('users/{user}/two-factor', [TwoFactorController::class, 'reset']); // someone locked out of their second step
     });

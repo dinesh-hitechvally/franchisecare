@@ -18,6 +18,7 @@ return [
     'rules' => [
         'activity_logs' => ['days' => (int) env('RETENTION_ACTIVITY_LOGS_DAYS', 365), 'tables' => ['activity_logs']],
         'webhook_deliveries' => ['days' => (int) env('RETENTION_WEBHOOK_DELIVERIES_DAYS', 30), 'tables' => ['webhook_deliveries']],
+        'scrape_logs' => ['days' => (int) env('RETENTION_SCRAPE_LOGS_DAYS', 365), 'tables' => ['scrape_logs']],
         'automation_history' => ['days' => (int) env('RETENTION_AUTOMATION_HISTORY_DAYS', 365), 'tables' => ['automation_history']],
 
         // off by default: deleting these lowers the totals shown on a connection

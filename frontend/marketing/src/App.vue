@@ -37,12 +37,16 @@ const ALL_SECTIONS = [
     items: [['Integrations', '/integrations'], ['Connected', '/integrations/connected'], ['Sync history', '/integrations/history']],
   },
   {
+    title: 'Scraping', icon: 'search',
+    items: [['Scraping log', '/scrap'], ['Scrap settings', '/scrap/settings']],
+  },
+  {
     title: 'Analytics', icon: 'chart',
     items: [['Overview', '/analytics/overview'], ['Email', '/analytics/email'], ['SMS', '/analytics/sms'], ['Delivery & errors', '/analytics/delivery'], ['Jobs & queue', '/analytics/jobs'], ['Message logs', '/message-logs'], ['People', '/analytics/people'], ['Forms & pages', '/analytics/conversions'], ['Automation', '/analytics/automation']],
   },
 ]
 
-const sections = computed(() => (auth.isAdmin ? ALL_SECTIONS : ALL_SECTIONS.filter((s) => s.title !== 'Integrations').map((s) => ({ ...s, items: s.items.filter(([label]) => label !== 'Webhooks') }))))
+const sections = computed(() => (auth.isAdmin ? ALL_SECTIONS : ALL_SECTIONS.filter((s) => s.title !== 'Integrations').map((s) => ({ ...s, items: s.items.filter(([label]) => !['Webhooks', 'Scrap settings'].includes(label)) }))))
 
 const top = [
   ['Campaigns', 'campaign', '/campaigns'],
