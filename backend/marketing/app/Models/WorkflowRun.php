@@ -9,7 +9,8 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 
 class WorkflowRun extends Model
 {
-    use BelongsToCompany, SoftDeletes;
+    use BelongsToCompany;
+    use SoftDeletes;
 
     protected $guarded = ['id'];
 

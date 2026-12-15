@@ -11,7 +11,9 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 /** A custom data field a company keeps on its people (e.g. "Company name", "Plan"). */
 class PersonField extends Model
 {
-    use Auditable, BelongsToCompany, SoftDeletes;
+    use Auditable;
+    use BelongsToCompany;
+    use SoftDeletes;
 
     public const TYPES = ['text', 'textarea', 'number', 'date', 'dropdown', 'radio', 'checkbox'];
 

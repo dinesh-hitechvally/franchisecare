@@ -46,7 +46,7 @@ class SiteDiscovery
             return null;
         }
 
-        $domain = (new ScrapeDomain)->forceFill([
+        $domain = (new ScrapeDomain())->forceFill([
             'company_id' => $company->id, 'url' => mb_substr($parts['scheme'].'://'.$host.(isset($parts['port']) ? ':'.$parts['port'] : ''), 0, 500), 'host' => $bare, 'source' => 'FOUND', 'found_via' => mb_substr($via, 0, 255),
         ]);
         $domain->save();

@@ -93,7 +93,11 @@ class HubSpotProvider extends Provider
         foreach ($body['results'] ?? [] as $c) {
             $p = $c['properties'] ?? [];
             $customers[] = $this->customer(
-                $c['id'] ?? '', $p['email'] ?? null, $p['firstname'] ?? null, $p['lastname'] ?? null, ($p['phone'] ?? '') ?: ($p['mobilephone'] ?? null),
+                $c['id'] ?? '',
+                $p['email'] ?? null,
+                $p['firstname'] ?? null,
+                $p['lastname'] ?? null,
+                ($p['phone'] ?? '') ?: ($p['mobilephone'] ?? null),
                 filter_var($p['hs_email_optout'] ?? false, FILTER_VALIDATE_BOOLEAN) ? 'unsubscribed' : null,
             );
         }

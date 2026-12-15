@@ -50,9 +50,16 @@ class JobsAnalyticsController extends Controller
             'link' => '/integrations/'.$s->integration_id.'/history',
         ])->all();
 
-        return $this->group('syncs', 'Integration syncs', 'Importing from and sending to connected platforms.',
-            $q()->where('status', 'RUNNING')->count(), $q()->where('status', 'SUCCESS')->count(), $q()->where('status', 'FAILED')->count(), $recent,
-            ['stale' => IntegrationSync::where('status', 'RUNNING')->where('created_at', '<', now()->subMinutes(10))->count()]);
+        return $this->group(
+            'syncs',
+            'Integration syncs',
+            'Importing from and sending to connected platforms.',
+            $q()->where('status', 'RUNNING')->count(),
+            $q()->where('status', 'SUCCESS')->count(),
+            $q()->where('status', 'FAILED')->count(),
+            $recent,
+            ['stale' => IntegrationSync::where('status', 'RUNNING')->where('created_at', '<', now()->subMinutes(10))->count()]
+        );
     }
 
     protected function campaigns($from): array
@@ -63,8 +70,15 @@ class JobsAnalyticsController extends Controller
             'detail' => $c->status === 'SCHEDULED' ? 'Scheduled' : null, 'link' => in_array($c->status, ['SENT', 'SENDING', 'FAILED'], true) ? '/reports/'.$c->id : '/campaigns/'.$c->id,
         ])->all();
 
-        return $this->group('campaigns', 'Campaigns', 'Scheduled campaigns waiting for their time, campaigns being sent, and finished ones.',
-            $q()->whereIn('status', ['SCHEDULED', 'SENDING'])->count(), $q()->where('status', 'SENT')->count(), $q()->where('status', 'FAILED')->count(), $recent);
+        return $this->group(
+            'campaigns',
+            'Campaigns',
+            'Scheduled campaigns waiting for their time, campaigns being sent, and finished ones.',
+            $q()->whereIn('status', ['SCHEDULED', 'SENDING'])->count(),
+            $q()->where('status', 'SENT')->count(),
+            $q()->where('status', 'FAILED')->count(),
+            $recent
+        );
     }
 
     /** Every message of every channel: queued waits for a worker. */
@@ -81,8 +95,16 @@ class JobsAnalyticsController extends Controller
             ->map(fn ($l) => ['title' => ucfirst($l->platform ?? $channel).' to '.$l->recipient, 'status' => strtolower($l->status), 'at' => $l->created_at, 'detail' => $l->error, 'link' => '/message-logs']))
             ->sortByDesc('at')->take(8)->values()->all();
 
-        return $this->group('messages', 'Messages', 'Emails, texts, notifications and social messages: waiting to be sent, sent, and failed.',
-            $sum(['QUEUED']), $sum(['SENT', 'LOGGED']), $sum(['FAILED']), $recent, ['by_channel' => $by]);
+        return $this->group(
+            'messages',
+            'Messages',
+            'Emails, texts, notifications and social messages: waiting to be sent, sent, and failed.',
+            $sum(['QUEUED']),
+            $sum(['SENT', 'LOGGED']),
+            $sum(['FAILED']),
+            $recent,
+            ['by_channel' => $by]
+        );
     }
 
     protected function workflows($from): array
@@ -93,8 +115,15 @@ class JobsAnalyticsController extends Controller
             'detail' => $r->status === 'failed' ? $r->error : null, 'link' => '/automation/history',
         ])->all();
 
-        return $this->group('workflows', 'Workflow runs', 'People moving through your automations: in progress (including waiting steps), finished and failed.',
-            $q()->where('status', 'RUNNING')->count(), $q()->where('status', 'COMPLETED')->count(), $q()->where('status', 'FAILED')->count(), $recent);
+        return $this->group(
+            'workflows',
+            'Workflow runs',
+            'People moving through your automations: in progress (including waiting steps), finished and failed.',
+            $q()->where('status', 'RUNNING')->count(),
+            $q()->where('status', 'COMPLETED')->count(),
+            $q()->where('status', 'FAILED')->count(),
+            $recent
+        );
     }
 
     protected function webhooks($from): array

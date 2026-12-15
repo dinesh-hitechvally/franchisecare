@@ -99,7 +99,7 @@ class KlaviyoProvider extends Provider
 
     public function checkScopes(Integration $integration): array
     {
-        $empty = new \stdClass;
+        $empty = new \stdClass();
         $probes = [
             'accounts:read' => ['GET', '/accounts/', null],
             'lists:read' => ['GET', '/lists/', null],

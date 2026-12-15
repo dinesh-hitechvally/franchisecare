@@ -34,7 +34,7 @@ class IntegrationAutoConnectTest extends TestCase
             'company_name' => 'Acme', 'name' => 'Owner', 'email' => 'o@x.com', 'password' => 'password123', 'password_confirmation' => 'password123',
         ])->assertOk()->json('token');
         $this->h = ['Authorization' => 'Bearer '.$token, 'Accept' => 'application/json'];
-        Http::swap(new Factory);
+        Http::swap(new Factory());
     }
 
     protected function start(array $body, int $status = 200): array
@@ -179,7 +179,7 @@ class IntegrationAutoConnectTest extends TestCase
         [, $q] = $this->start(['provider' => 'mailchimp']);
         $this->comeBack(['code' => 'a', 'state' => $q['state']])->assertRedirectContains('connected=');
 
-        Http::swap(new Factory);
+        Http::swap(new Factory());
         $this->fakeMailchimp();
         Http::fake(['login.mailchimp.com/oauth2/token' => Http::response(['access_token' => 'tok999'])] + []);
         $this->app['auth']->forgetGuards();

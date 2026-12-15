@@ -57,7 +57,9 @@ class SyncIntegrationJob implements ShouldQueue
         Integration::withoutGlobalScope('company')->whereKey($sync->integration_id)->update(['status' => 'ERROR', 'last_error' => $message]);
     }
 
-    public function __construct(public int $syncId) {}
+    public function __construct(public int $syncId)
+    {
+    }
 
     public function handle(): void
     {

@@ -24,7 +24,7 @@ class ImporterEfficiencyTest extends TestCase
     {
         parent::setUp();
         $company = Company::create(['name' => 'Acme']);
-        $this->integration = (new Integration)->forceFill([
+        $this->integration = (new Integration())->forceFill([
             'company_id' => $company->id, 'provider' => 'stripe', 'name' => 'Shop', 'store_url' => 'https://api.stripe.com', 'status' => 'CONNECTED',
             'settings' => ['subscribe_mode' => 'consent'], 'secrets' => ['secret_key' => 'x'],
         ]);

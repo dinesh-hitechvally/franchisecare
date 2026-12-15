@@ -79,7 +79,11 @@ class MailerLiteProvider extends ApiProvider
         foreach ($body['data'] ?? [] as $s) {
             $f = $s['fields'] ?? [];
             $customers[] = $this->customer(
-                $s['id'] ?? '', $s['email'] ?? null, $f['name'] ?? null, $f['last_name'] ?? null, $f['phone'] ?? null,
+                $s['id'] ?? '',
+                $s['email'] ?? null,
+                $f['name'] ?? null,
+                $f['last_name'] ?? null,
+                $f['phone'] ?? null,
                 match ($s['status'] ?? null) {
                     'active' => 'subscribed', 'unsubscribed', 'bounced', 'junk' => 'unsubscribed', 'unconfirmed' => 'none', default => null
                 },

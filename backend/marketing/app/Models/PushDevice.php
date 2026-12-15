@@ -10,7 +10,8 @@ use Illuminate\Database\Eloquent\Model;
 /** A browser or app that can receive push notifications. The token is a secret of the device: it is never sent to the dashboard. */
 class PushDevice extends Model
 {
-    use Auditable, BelongsToCompany;
+    use Auditable;
+    use BelongsToCompany;
 
     protected $guarded = ['id', 'company_id'];
 

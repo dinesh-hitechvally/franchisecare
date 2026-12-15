@@ -50,7 +50,7 @@ class ScrapeDomainsTest extends TestCase
 
     protected function domain(string $host, array $over = []): ScrapeDomain
     {
-        $domain = (new ScrapeDomain)->forceFill(['company_id' => $this->company->id, 'url' => 'https://'.$host, 'host' => $host] + $over);
+        $domain = (new ScrapeDomain())->forceFill(['company_id' => $this->company->id, 'url' => 'https://'.$host, 'host' => $host] + $over);
         $domain->save();
 
         return $domain;
@@ -168,7 +168,7 @@ c.test'])->assertCreated();
 
     protected function pretendSite(): void
     {
-        Http::swap(new Factory);
+        Http::swap(new Factory());
         Http::fake(fn ($r) => parse_url($r->url(), PHP_URL_PATH) !== '/' && parse_url($r->url(), PHP_URL_PATH) !== null ? Http::response('missing', 404) : Http::response('<html><body><p>Write to hello@acme-site.test</p></body></html>', 200, ['Content-Type' => 'text/html']));
     }
 

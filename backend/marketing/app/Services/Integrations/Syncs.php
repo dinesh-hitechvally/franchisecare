@@ -51,7 +51,7 @@ class Syncs
         }
 
         $since = ! $full && $integration->last_synced_at ? $integration->last_synced_at->copy()->subMinutes(5) : null; // a little overlap, so nothing falls between two syncs
-        $sync = (new IntegrationSync)->forceFill([
+        $sync = (new IntegrationSync())->forceFill([
             'company_id' => $integration->company_id, 'integration_id' => $integration->id, 'trigger' => $trigger,
             'full' => $since === null, 'status' => 'running', 'since' => $since, 'started_at' => now(),
         ]);

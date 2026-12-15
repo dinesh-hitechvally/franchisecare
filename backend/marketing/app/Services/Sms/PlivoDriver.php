@@ -7,7 +7,9 @@ use RuntimeException;
 
 class PlivoDriver implements SmsDriver
 {
-    public function __construct(protected array $c) {}
+    public function __construct(protected array $c)
+    {
+    }
 
     public function send(string $to, string $body): string
     {

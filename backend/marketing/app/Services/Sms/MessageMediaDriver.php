@@ -8,7 +8,9 @@ use RuntimeException;
 /** MessageMedia (Sinch MessageMedia): REST API v1, signed in with the API key and secret. */
 class MessageMediaDriver implements SmsDriver
 {
-    public function __construct(protected array $c) {}
+    public function __construct(protected array $c)
+    {
+    }
 
     public function send(string $to, string $body): string
     {

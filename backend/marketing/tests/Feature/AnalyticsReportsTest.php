@@ -32,7 +32,7 @@ class AnalyticsReportsTest extends TestCase
     {
         $h = $this->owner();
         $co = (int) Company::value('id');
-        $campaign = (new Campaign)->forceFill(['company_id' => $co, 'name' => 'Spring', 'type' => 'email', 'subject' => 's', 'body' => 'b', 'status' => 'SENT']);
+        $campaign = (new Campaign())->forceFill(['company_id' => $co, 'name' => 'Spring', 'type' => 'email', 'subject' => 's', 'body' => 'b', 'status' => 'SENT']);
         $campaign->save();
 
         $this->log(EmailLog::class, $co, ['campaign_id' => $campaign->id, 'opened_at' => now(), 'clicks' => 2]);

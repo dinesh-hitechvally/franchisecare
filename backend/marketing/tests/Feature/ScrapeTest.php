@@ -63,7 +63,7 @@ class ScrapeTest extends TestCase
 
     protected function tag(string $name): Tag
     {
-        $tag = (new Tag)->forceFill(['company_id' => $this->company->id, 'name' => $name, 'color' => '#3f51b5']);
+        $tag = (new Tag())->forceFill(['company_id' => $this->company->id, 'name' => $name, 'color' => '#3f51b5']);
         $tag->save();
 
         return $tag;
@@ -71,7 +71,7 @@ class ScrapeTest extends TestCase
 
     protected function peopleList(string $name): PeopleList
     {
-        $list = (new PeopleList)->forceFill(['company_id' => $this->company->id, 'name' => $name]);
+        $list = (new PeopleList())->forceFill(['company_id' => $this->company->id, 'name' => $name]);
         $list->save();
 
         return $list;
@@ -79,7 +79,7 @@ class ScrapeTest extends TestCase
 
     protected function person(array $values): Person
     {
-        $person = (new Person)->forceFill(['company_id' => $this->company->id] + $values);
+        $person = (new Person())->forceFill(['company_id' => $this->company->id] + $values);
         $person->save();
 
         return $person;
@@ -290,7 +290,7 @@ class ScrapeTest extends TestCase
 
     public function test_workflows_start_only_when_the_setting_says_so(): void
     {
-        $workflow = (new Workflow)->forceFill(['company_id' => $this->company->id, 'name' => 'Welcome', 'status' => 'ACTIVE', 'trigger_type' => 'person_created', 'trigger_config' => [], 'steps' => [['type' => 'wait', 'config' => ['amount' => 1, 'unit' => 'days']]]]);
+        $workflow = (new Workflow())->forceFill(['company_id' => $this->company->id, 'name' => 'Welcome', 'status' => 'ACTIVE', 'trigger_type' => 'person_created', 'trigger_config' => [], 'steps' => [['type' => 'wait', 'config' => ['amount' => 1, 'unit' => 'days']]]]);
         $workflow->save();
 
         $this->intake([['email' => 'quiet@x.com']]);

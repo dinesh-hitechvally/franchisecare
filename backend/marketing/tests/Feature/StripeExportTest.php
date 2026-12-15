@@ -36,12 +36,12 @@ class StripeExportTest extends TestCase
         ])->assertOk()->json('token');
         $this->h = ['Authorization' => 'Bearer '.$token, 'Accept' => 'application/json'];
         $this->company = Company::first()->id;
-        Http::swap(new Factory);
+        Http::swap(new Factory());
     }
 
     protected function person(string $email, array $more = []): Person
     {
-        return tap((new Person)->forceFill(array_merge(['company_id' => $this->company, 'email' => $email, 'is_subscribed' => true, 'source' => 'manual'], $more)))->save();
+        return tap((new Person())->forceFill(array_merge(['company_id' => $this->company, 'email' => $email, 'is_subscribed' => true, 'source' => 'manual'], $more)))->save();
     }
 
     /**
@@ -51,7 +51,7 @@ class StripeExportTest extends TestCase
     protected function fakeStripe(array $existing = [], int $writeStatus = 200): void
     {
         $this->writes = [];
-        Http::swap(new Factory); // a fresh client: a second fake in one test would not replace the first
+        Http::swap(new Factory()); // a fresh client: a second fake in one test would not replace the first
         Http::fake(function (Request $r) use ($existing, $writeStatus) {
             $path = parse_url($r->url(), PHP_URL_PATH);
             if ($r->method() === 'POST') {

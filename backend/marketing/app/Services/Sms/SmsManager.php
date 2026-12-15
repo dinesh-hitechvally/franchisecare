@@ -12,6 +12,6 @@ class SmsManager
     {
         $active = SmsSettings::active($company);
 
-        return $active ? SmsProviders::driver($active['key'], $active['conn']) : new LogDriver;
+        return $active ? SmsProviders::driver($active['key'], $active['conn']) : new LogDriver();
     }
 }

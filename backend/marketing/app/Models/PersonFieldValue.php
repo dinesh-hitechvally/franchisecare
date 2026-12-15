@@ -8,7 +8,8 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 
 class PersonFieldValue extends Model
 {
-    use Auditable, SoftDeletes;
+    use Auditable;
+    use SoftDeletes;
 
     public function auditCompanyId(): ?int
     {

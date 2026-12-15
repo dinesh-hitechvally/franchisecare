@@ -158,7 +158,7 @@ class Importer
         $changed = false; // an existing person: did anything about them change?
 
         if ($created) {
-            $person = (new Person)->forceFill([
+            $person = (new Person())->forceFill([
                 'company_id' => $companyId, 'email' => $email, 'phone' => $phone, 'first_name' => $c['first_name'] ?? null, 'last_name' => $c['last_name'] ?? null,
                 'source' => $this->integration->provider, 'is_subscribed' => $this->subscribes($c['consent'] ?? null),
             ]);

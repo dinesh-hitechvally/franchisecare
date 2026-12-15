@@ -27,7 +27,7 @@ class PersonFieldController extends Controller
 
         // the key is the merge-tag name, so it is generated from the label and then never changes
         $key = FormFields::keyFor($data['label'], PersonField::pluck('key')->all());
-        $field = (new PersonField)->forceFill($data + ['key' => $key]);
+        $field = (new PersonField())->forceFill($data + ['key' => $key]);
         $field->save();
 
         return response($field->loadCount(['values' => fn ($q) => $q->whereHas('person')]), 201);

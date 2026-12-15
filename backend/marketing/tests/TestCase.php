@@ -15,7 +15,7 @@ abstract class TestCase extends BaseTestCase
             $response->withExceptions(
                 $this->app->bound(LoggedExceptionCollection::class)
                     ? $this->app->make(LoggedExceptionCollection::class)
-                    : new LoggedExceptionCollection
+                    : new LoggedExceptionCollection()
             );
         });
     }

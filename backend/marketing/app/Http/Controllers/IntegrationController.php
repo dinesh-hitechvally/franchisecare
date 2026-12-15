@@ -257,7 +257,8 @@ class IntegrationController extends Controller
         $final = $settings + $existing + ['subscribe_mode' => 'consent', 'sync_every' => 60, 'run_automations' => false];
         abort_if(
             $provider->exportTargetRequired() && in_array($final['direction'] ?? 'import', ['export', 'both'], true) && blank($final['config']['export_audience_id'] ?? null) && blank($final['config']['audience_id'] ?? null),
-            422, 'To send people to '.$provider->label().', choose the '.$provider->audienceNoun().' to send them to ('.ucfirst($provider->audienceNoun()).' ID).',
+            422,
+            'To send people to '.$provider->label().', choose the '.$provider->audienceNoun().' to send them to ('.ucfirst($provider->audienceNoun()).' ID).',
         );
 
         return $final;

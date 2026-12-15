@@ -11,7 +11,9 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 /** One file in a company's media library. The file itself is in private storage; it is served by its unguessable token. */
 class Media extends Model
 {
-    use Auditable, BelongsToCompany, SoftDeletes;
+    use Auditable;
+    use BelongsToCompany;
+    use SoftDeletes;
 
     protected $table = 'media';
 

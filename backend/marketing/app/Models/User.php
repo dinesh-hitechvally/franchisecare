@@ -27,10 +27,13 @@ use Illuminate\Notifications\Notifiable;
 #[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable
 {
-    use Auditable, SoftDeletes;
+    use Auditable;
+    use SoftDeletes;
 
     /** @use HasFactory<UserFactory> */
-    use HasFactory, \Laravel\Sanctum\HasApiTokens, Notifiable;
+    use HasFactory;
+    use \Laravel\Sanctum\HasApiTokens;
+    use Notifiable;
 
     /** Matches the column default: someone created without a role is an admin. */
     protected $attributes = ['role' => 'ADMIN', 'two_factor_frequency' => 'ALWAYS', 'two_factor_delivery' => 'PREFERRED'];

@@ -38,7 +38,9 @@ class PushManager
                 return WebPush::send(
                     ['endpoint' => $device->token, 'keys' => (array) $device->keys],
                     array_filter(['title' => $n['title'], 'body' => $n['body'], 'url' => $n['url'] ?? null, 'image' => $n['image'] ?? null], fn ($v) => $v !== null && $v !== ''),
-                    $public, $private, 'mailto:'.($company->from_email ?: ($company->reply_to ?: 'push@example.com')),
+                    $public,
+                    $private,
+                    'mailto:'.($company->from_email ?: ($company->reply_to ?: 'push@example.com')),
                 );
             }
 

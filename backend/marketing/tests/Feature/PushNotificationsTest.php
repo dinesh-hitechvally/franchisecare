@@ -37,7 +37,7 @@ class PushNotificationsTest extends TestCase
         ])->assertOk()->json('token');
         $this->h = ['Authorization' => 'Bearer '.$token, 'Accept' => 'application/json'];
         $this->company = Company::first();
-        Http::swap(new Factory);
+        Http::swap(new Factory());
         Cache::flush();
     }
 

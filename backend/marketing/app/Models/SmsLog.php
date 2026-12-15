@@ -11,7 +11,9 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 /** One SMS the platform sent (or tried to). Table: sms_logs. "log" as the service means Log only: nothing left the server. */
 class SmsLog extends Model
 {
-    use BelongsToCompany, IsSendLog, SoftDeletes;
+    use BelongsToCompany;
+    use IsSendLog;
+    use SoftDeletes;
 
     public const CHANNEL = 'sms';
 

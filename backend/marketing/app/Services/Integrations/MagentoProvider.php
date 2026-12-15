@@ -83,7 +83,11 @@ class MagentoProvider extends Provider
             $phone = collect($c['addresses'] ?? [])->pluck('telephone')->filter()->first();
             $subscribed = $c['extension_attributes']['is_subscribed'] ?? null;
             $customers[] = $this->customer(
-                $c['id'] ?? '', $c['email'] ?? null, $c['firstname'] ?? null, $c['lastname'] ?? null, $phone,
+                $c['id'] ?? '',
+                $c['email'] ?? null,
+                $c['firstname'] ?? null,
+                $c['lastname'] ?? null,
+                $phone,
                 $subscribed === null ? null : ($subscribed ? 'subscribed' : 'none'),
             );
         }

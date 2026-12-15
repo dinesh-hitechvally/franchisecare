@@ -36,7 +36,7 @@ class AppServiceProvider extends ServiceProvider
             $transport = new EsmtpTransport($config['host'], (int) ($config['port'] ?? 587));
             $transport->setUsername($config['username']);
             $transport->setPassword($config['password']); // the access token
-            $transport->setAuthenticators([new XOAuth2Authenticator]);
+            $transport->setAuthenticators([new XOAuth2Authenticator()]);
 
             return $transport;
         });

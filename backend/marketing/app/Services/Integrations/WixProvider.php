@@ -90,7 +90,10 @@ class WixProvider extends ApiProvider
             $email = $c['primaryInfo']['email'] ?? $c['primaryEmail']['email'] ?? $this->firstOf($info['emails']['items'] ?? [], 'email');
             $status = strtoupper((string) ($c['primaryEmail']['subscriptionStatus'] ?? ''));
             $customers[] = $this->customer(
-                $c['id'] ?? '', $email, $info['name']['first'] ?? null, $info['name']['last'] ?? null,
+                $c['id'] ?? '',
+                $email,
+                $info['name']['first'] ?? null,
+                $info['name']['last'] ?? null,
                 $c['primaryInfo']['phone'] ?? $this->firstOf($info['phones']['items'] ?? [], 'phone'),
                 match ($status) {
                     'SUBSCRIBED' => 'subscribed', 'UNSUBSCRIBED' => 'unsubscribed', '' => null, default => 'none'

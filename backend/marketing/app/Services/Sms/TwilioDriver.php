@@ -11,7 +11,8 @@ class TwilioDriver implements SmsDriver
         protected string $sid,
         protected string $token,
         protected string $from,
-    ) {}
+    ) {
+    }
 
     public function send(string $to, string $body): string
     {

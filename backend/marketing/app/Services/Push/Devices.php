@@ -101,7 +101,7 @@ class Devices
             $byToken->delete(); // the same browser, registered earlier under this address before it had an id: one row, not two
             $byToken = null;
         }
-        $device = $byUid ?? $byToken ?? new PushDevice;
+        $device = $byUid ?? $byToken ?? new PushDevice();
         $device->forceFill([
             'company_id' => $company->id, 'platform' => $platform, 'token_hash' => $hash, 'device_uid' => $uid ?: $device->device_uid, 'token' => $token, 'keys' => $platform === 'web' ? ['p256dh' => $keys['p256dh'], 'auth' => $keys['auth']] : null,
             'label' => $label ? mb_substr($label, 0, 120) : ($device->label ?: ucfirst($platform)), 'status' => 'active', 'last_seen_at' => now(),

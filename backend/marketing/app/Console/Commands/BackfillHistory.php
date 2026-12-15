@@ -56,7 +56,7 @@ class BackfillHistory extends Command
                 } elseif (DB::table($hist)->where('id', $row['id'])->exists()) {
                     return;
                 }
-                $model = (new $class)->forceFill($row);
+                $model = (new $class())->forceFill($row);
                 $model->exists = true;
                 History::record('baseline', $model);
                 $n++;

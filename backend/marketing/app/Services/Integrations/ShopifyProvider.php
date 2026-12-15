@@ -164,8 +164,13 @@ class ShopifyProvider extends Provider
                 default => 'none', // not subscribed, pending, redeemed…
             };
             $customers[] = $this->customer(
-                basename((string) ($c['id'] ?? '')), $c['email'] ?? null, $c['firstName'] ?? null, $c['lastName'] ?? null,
-                $c['phone'] ?? ($c['defaultAddress']['phone'] ?? null), $consent, (array) ($c['tags'] ?? []),
+                basename((string) ($c['id'] ?? '')),
+                $c['email'] ?? null,
+                $c['firstName'] ?? null,
+                $c['lastName'] ?? null,
+                $c['phone'] ?? ($c['defaultAddress']['phone'] ?? null),
+                $consent,
+                (array) ($c['tags'] ?? []),
             );
         }
 

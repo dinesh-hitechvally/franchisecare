@@ -25,7 +25,7 @@ class LandingPageController extends Controller
         $slug = $this->slugFor($data['slug'] ?? null, $data['name']);
         unset($data['slug']);
 
-        $page = (new LandingPage)->forceFill($data + ['slug' => $slug]); // slug is guarded against mass assignment
+        $page = (new LandingPage())->forceFill($data + ['slug' => $slug]); // slug is guarded against mass assignment
         $page->save();
         $page->setAttribute('url', url('/p/'.$page->slug));
 

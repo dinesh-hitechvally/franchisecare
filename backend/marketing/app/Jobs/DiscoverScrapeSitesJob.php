@@ -25,7 +25,9 @@ class DiscoverScrapeSitesJob implements ShouldQueue
 
     public int $timeout = 600;
 
-    public function __construct(public int $companyId) {}
+    public function __construct(public int $companyId)
+    {
+    }
 
     public function handle(): void
     {

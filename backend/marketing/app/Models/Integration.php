@@ -16,7 +16,9 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  */
 class Integration extends Model
 {
-    use Auditable, BelongsToCompany, SoftDeletes;
+    use Auditable;
+    use BelongsToCompany;
+    use SoftDeletes;
 
     /** How often a connection may sync by itself, in minutes (0 = only when asked). */
     public const SYNC_EVERY = [0, 15, 60, 360, 1440];

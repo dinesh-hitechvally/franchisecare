@@ -52,7 +52,7 @@ class ApiV1Controller extends Controller
             $key = FormFields::keyFor((string) $label, []);
             // `key` is guarded against mass assignment, so a new field must be built with forceFill
             $field = PersonField::where('key', $key)->first()
-                ?? tap((new PersonField)->forceFill(['key' => $key, 'label' => trim((string) $label), 'type' => 'text']))->save();
+                ?? tap((new PersonField())->forceFill(['key' => $key, 'label' => trim((string) $label), 'type' => 'text']))->save();
             $custom[$field->key] = (string) $value;
         }
         $person->setCustom($custom);

@@ -58,8 +58,8 @@ class PublicController extends Controller
 
         $company = Company::find($page->company_id);
         // merge tags (e.g. the company name) are escaped: a company name containing markup must not become page markup
-        $vars = array_map(fn ($v) => e($v), (new MessageRenderer)->vars($company, null, 'email'));
-        $html = (new MessageRenderer)->replace($page->html, $vars);
+        $vars = array_map(fn ($v) => e($v), (new MessageRenderer())->vars($company, null, 'email'));
+        $html = (new MessageRenderer())->replace($page->html, $vars);
 
         // Each form section of the page builder leaves <!--fc-form:ID--> (ID 0 = no form chosen). A bare <!--fc-form-->
         // (pages made before forms were chosen per section) means the form attached to the page. A form can appear many times.
@@ -261,7 +261,7 @@ class PublicController extends Controller
             if ($created) {
                 // company_id is a guarded attribute, so set it explicitly (this request has no signed-in user to stamp it).
                 // email/SMS marketing consent follows the form: a newsletter sign-up opts people in, a contact form does not.
-                $person = (new Person)->forceFill([
+                $person = (new Person())->forceFill([
                     'company_id' => $biz, 'email' => $email, 'phone' => $phone, 'source' => 'form',
                     'first_name' => $data['first_name'] ?? null, 'last_name' => $data['last_name'] ?? null,
                     'is_subscribed' => $hasBox ? $optedIn : (bool) $form->subscribe, // the tick box decides; without one the form's own default applies
@@ -315,8 +315,8 @@ class PublicController extends Controller
                 $typed = ['first_name' => $data['first_name'] ?? '', 'last_name' => $data['last_name'] ?? '', 'email' => $email, 'phone' => $phone ?? ''];
                 $typed['full_name'] = trim($typed['first_name'].' '.$typed['last_name']) ?: 'there';
                 $typed['first_name'] = $typed['first_name'] ?: 'there';
-                $subject = (new MessageRenderer)->replace($subject, $typed);
-                $text = (new MessageRenderer)->replace($text, $typed);
+                $subject = (new MessageRenderer())->replace($subject, $typed);
+                $text = (new MessageRenderer())->replace($text, $typed);
             }
             $log = EmailLog::create([
                 'company_id' => $biz, 'person_id' => $person?->id, 'source' => 'form', 'recipient' => $email,

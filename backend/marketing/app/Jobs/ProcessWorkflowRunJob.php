@@ -23,9 +23,14 @@ use Throwable;
 /** Runs a person through a workflow until it finishes or reaches a "wait" step. */
 class ProcessWorkflowRunJob implements ShouldQueue
 {
-    use Dispatchable, InteractsWithQueue, Queueable, SerializesModels;
+    use Dispatchable;
+    use InteractsWithQueue;
+    use Queueable;
+    use SerializesModels;
 
-    public function __construct(public int $runId) {}
+    public function __construct(public int $runId)
+    {
+    }
 
     public function handle(): void
     {

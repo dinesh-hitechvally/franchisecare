@@ -10,7 +10,9 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Template extends Model
 {
-    use Auditable, BelongsToCompany, SoftDeletes;
+    use Auditable;
+    use BelongsToCompany;
+    use SoftDeletes;
 
     protected $guarded = ['id', 'company_id'];
 

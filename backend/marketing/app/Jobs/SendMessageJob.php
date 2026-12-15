@@ -28,7 +28,10 @@ use Throwable;
 
 class SendMessageJob implements ShouldQueue
 {
-    use Dispatchable, InteractsWithQueue, Queueable, SerializesModels;
+    use Dispatchable;
+    use InteractsWithQueue;
+    use Queueable;
+    use SerializesModels;
 
     // a temporary problem (timeout, "try again later", rate limit) is retried twice, a minute and then five minutes later; anything else fails at once
     public int $tries = 3;
@@ -39,7 +42,9 @@ class SendMessageJob implements ShouldQueue
     }
 
     /** $channel says which table the log row is in: email_logs, sms_logs or push_logs */
-    public function __construct(public int $logId, public string $channel = 'email') {}
+    public function __construct(public int $logId, public string $channel = 'email')
+    {
+    }
 
     public function handle(MessageRenderer $renderer, SmsManager $sms): void
     {

@@ -19,7 +19,9 @@ class CrawlScrapeDomainJob implements ShouldQueue
 
     public int $timeout = 900;
 
-    public function __construct(public int $domainId) {}
+    public function __construct(public int $domainId)
+    {
+    }
 
     /** Marks a website as waiting for its search, and queues it. */
     public static function start(ScrapeDomain $domain): void

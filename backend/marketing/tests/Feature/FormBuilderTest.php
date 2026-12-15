@@ -97,7 +97,7 @@ class FormBuilderTest extends TestCase
         $this->assertEquals(['company' => 'Acme', 'staff' => '12', 'start' => '2026-12-01', 'plan' => 'Pro', 'newsletter' => 'Yes', 'terms' => 'Yes'], $c->customMap());
 
         // answers are usable as merge tags
-        $vars = (new MessageRenderer)->vars($c->company, $c, 'email');
+        $vars = (new MessageRenderer())->vars($c->company, $c, 'email');
         $this->assertSame('Acme', $vars['company']);
         $this->assertSame('Pro', $vars['plan']);
 

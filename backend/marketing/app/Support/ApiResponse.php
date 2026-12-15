@@ -125,7 +125,10 @@ class ApiResponse
     {
         return self::error(
             'Too many requests.'.($retryAfter ? " Try again in {$retryAfter} seconds." : ' Please slow down.'),
-            429, null, null, $retryAfter ? ['retry_after' => $retryAfter] : [],
+            429,
+            null,
+            null,
+            $retryAfter ? ['retry_after' => $retryAfter] : [],
         )->withHeaders($retryAfter ? ['Retry-After' => $retryAfter] : []);
     }
 

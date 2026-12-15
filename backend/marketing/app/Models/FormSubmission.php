@@ -10,14 +10,16 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 /** One filled-in form: kept so person-style forms have an inbox, not just a person record. */
 class FormSubmission extends Model
 {
-    use Auditable, BelongsToCompany, SoftDeletes;
+    use Auditable;
+    use BelongsToCompany;
+    use SoftDeletes;
 
     public function auditLabel(): string
     {
         return 'Submission to '.(Form::withoutGlobalScopes()->whereKey($this->form_id)->value('name') ?? 'form #'.$this->form_id);
     }
 
-    const UPDATED_AT = null;
+    public const UPDATED_AT = null;
 
     protected $guarded = ['id'];
 

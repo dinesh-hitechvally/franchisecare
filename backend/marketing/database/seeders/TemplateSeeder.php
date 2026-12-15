@@ -55,7 +55,7 @@ class TemplateSeeder extends DemoSeeder
     /** Creates the demo template, or restores it to this version when it already exists. */
     protected function template(int $biz, string $name, array $values): void
     {
-        $template = Template::withoutGlobalScopes()->where(['company_id' => $biz, 'name' => $name])->first() ?? (new Template)->forceFill(['company_id' => $biz, 'name' => $name]);
+        $template = Template::withoutGlobalScopes()->where(['company_id' => $biz, 'name' => $name])->first() ?? (new Template())->forceFill(['company_id' => $biz, 'name' => $name]);
         $template->forceFill($values + ['subject' => null, 'design' => null])->save();
     }
 }

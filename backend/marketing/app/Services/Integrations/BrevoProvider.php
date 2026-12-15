@@ -88,7 +88,11 @@ class BrevoProvider extends Provider
         foreach ($body['contacts'] ?? [] as $c) {
             $a = $c['attributes'] ?? [];
             $customers[] = $this->customer(
-                $c['id'] ?? '', $c['email'] ?? null, $a['FIRSTNAME'] ?? null, $a['LASTNAME'] ?? null, $a['SMS'] ?? ($a['MOBILE'] ?? null),
+                $c['id'] ?? '',
+                $c['email'] ?? null,
+                $a['FIRSTNAME'] ?? null,
+                $a['LASTNAME'] ?? null,
+                $a['SMS'] ?? ($a['MOBILE'] ?? null),
                 ! empty($c['emailBlacklisted']) ? 'unsubscribed' : null,
             );
         }

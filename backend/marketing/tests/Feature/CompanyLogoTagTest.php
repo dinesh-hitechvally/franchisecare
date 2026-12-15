@@ -23,7 +23,7 @@ class CompanyLogoTagTest extends TestCase
         ])->assertOk()->json('token');
         $h = ['Authorization' => 'Bearer '.$token, 'Accept' => 'application/json'];
         $company = Company::first();
-        $r = new MessageRenderer;
+        $r = new MessageRenderer();
 
         $this->assertSame('', $r->replace('{{company_logo}}', $r->vars($company, null, 'email'))); // no logo chosen yet
 

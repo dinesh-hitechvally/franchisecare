@@ -18,11 +18,16 @@ use Throwable;
 /** Emails every address in the form's "notify" list a copy of one submission. */
 class SendFormNotificationJob implements ShouldQueue
 {
-    use Dispatchable, InteractsWithQueue, Queueable, SerializesModels;
+    use Dispatchable;
+    use InteractsWithQueue;
+    use Queueable;
+    use SerializesModels;
 
     public int $tries = 1;
 
-    public function __construct(public int $submissionId) {}
+    public function __construct(public int $submissionId)
+    {
+    }
 
     public function handle(): void
     {

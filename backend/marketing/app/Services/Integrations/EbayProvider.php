@@ -124,8 +124,12 @@ class EbayProvider extends MarketplaceProvider
             $shipTo = $o['fulfillmentStartInstructions'][0]['shippingStep']['shipTo'] ?? [];
             [$first, $last] = $this->split($registered['fullName'] ?? $shipTo['fullName'] ?? null);
             $customers[] = $this->customer(
-                $o['buyer']['username'] ?? $o['orderId'] ?? '', $registered['email'] ?? $shipTo['email'] ?? null, $first, $last,
-                $registered['primaryPhone']['phoneNumber'] ?? $shipTo['primaryPhone']['phoneNumber'] ?? null, null,
+                $o['buyer']['username'] ?? $o['orderId'] ?? '',
+                $registered['email'] ?? $shipTo['email'] ?? null,
+                $first,
+                $last,
+                $registered['primaryPhone']['phoneNumber'] ?? $shipTo['primaryPhone']['phoneNumber'] ?? null,
+                null,
             );
         }
 

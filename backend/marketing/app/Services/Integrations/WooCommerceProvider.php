@@ -99,8 +99,12 @@ class WooCommerceProvider extends Provider
         $customers = [];
         foreach ($rows as $c) {
             $customers[] = $this->customer(
-                $c['id'] ?? '', $c['email'] ?? null, $c['first_name'] ?? ($c['billing']['first_name'] ?? null), $c['last_name'] ?? ($c['billing']['last_name'] ?? null),
-                $c['billing']['phone'] ?? null, null,
+                $c['id'] ?? '',
+                $c['email'] ?? null,
+                $c['first_name'] ?? ($c['billing']['first_name'] ?? null),
+                $c['last_name'] ?? ($c['billing']['last_name'] ?? null),
+                $c['billing']['phone'] ?? null,
+                null,
             );
         }
         $more = $totalPages ? $page < $totalPages : count($rows) === $perPage;

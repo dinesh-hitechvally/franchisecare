@@ -17,9 +17,14 @@ use Illuminate\Support\Str;
 /** Expands a campaign into one log row (email_logs, sms_logs or push_logs: one per device) + SendMessageJob per recipient, spread out at the company's sending speed. */
 class SendCampaignJob implements ShouldQueue
 {
-    use Dispatchable, InteractsWithQueue, Queueable, SerializesModels;
+    use Dispatchable;
+    use InteractsWithQueue;
+    use Queueable;
+    use SerializesModels;
 
-    public function __construct(public int $campaignId) {}
+    public function __construct(public int $campaignId)
+    {
+    }
 
     public function handle(): void
     {

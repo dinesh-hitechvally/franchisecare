@@ -23,7 +23,9 @@ class StripeWebhooks
     /** How old a signed message may be (seconds): a copy kept and replayed later is refused. */
     protected const TOLERANCE = 300;
 
-    public function __construct(protected Integration $integration) {}
+    public function __construct(protected Integration $integration)
+    {
+    }
 
     /** The secret part of the connection's webhook address, so the address cannot be guessed from the connection's number. */
     public static function token(Integration $integration): string

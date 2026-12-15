@@ -6,12 +6,14 @@ namespace App\Services\Scrape;
 class Robots
 {
     /** @param list<array{allow: bool, pattern: string}> $rules */
-    public function __construct(protected array $rules = [], public readonly float $crawlDelay = 0.0) {}
+    public function __construct(protected array $rules = [], public readonly float $crawlDelay = 0.0)
+    {
+    }
 
     /** Everything is allowed (the site has no robots.txt). */
     public static function allowAll(): self
     {
-        return new self;
+        return new self();
     }
 
     /** Nothing is allowed (the site refuses access to robots.txt itself). */

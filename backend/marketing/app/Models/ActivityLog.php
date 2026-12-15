@@ -8,9 +8,10 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 
 class ActivityLog extends Model
 {
-    use BelongsToCompany, SoftDeletes;
+    use BelongsToCompany;
+    use SoftDeletes;
 
-    const UPDATED_AT = null;
+    public const UPDATED_AT = null;
 
     protected $guarded = ['id'];
 }

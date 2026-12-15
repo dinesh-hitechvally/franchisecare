@@ -37,10 +37,10 @@ class SettingsTest extends TestCase
         $this->putJson('/api/settings', ['name' => 'Acme Co', 'profile' => ['website' => 'javascript:alert(1)']], $h)->assertStatus(422);
 
         $company = Company::first();
-        $vars = (new MessageRenderer)->vars($company, new Person(['first_name' => 'Ann']), 'email');
+        $vars = (new MessageRenderer())->vars($company, new Person(['first_name' => 'Ann']), 'email');
         $this->assertSame('+61 2 1234 5678', $vars['company_phone']);
         $this->assertSame('https://acme.test', $vars['company_website']);
-        [, $html] = (new MessageRenderer)->renderEmail('s', '<p>Hi</p>', $company, new Person(['first_name' => 'Ann', 'email' => 'a@x.com']));
+        [, $html] = (new MessageRenderer())->renderEmail('s', '<p>Hi</p>', $company, new Person(['first_name' => 'Ann', 'email' => 'a@x.com']));
     }
 
     public function test_a_person_can_update_their_own_account_but_needs_the_password_to_change_how_they_sign_in(): void
@@ -76,11 +76,11 @@ class SettingsTest extends TestCase
         $this->putJson('/api/settings', ['name' => 'Acme', 'profile' => ['support_email' => 'not-an-email']], $h)->assertStatus(422);
 
         $company = Company::first();
-        [, $html] = (new MessageRenderer)->renderEmail('s', '<p>Hi</p>', $company, new Person(['email' => 'a@x.com']));
+        [, $html] = (new MessageRenderer())->renderEmail('s', '<p>Hi</p>', $company, new Person(['email' => 'a@x.com']));
         foreach (['1 Main St, Sydney NSW 2000, Australia', 'Acme Pty Ltd', 'ABN 12 345'] as $bit) {
             $this->assertStringContainsString($bit, $html);
         }
-        $this->assertSame('hello@acme.test', (new MessageRenderer)->vars($company, null, 'email')['company_email']);
+        $this->assertSame('hello@acme.test', (new MessageRenderer())->vars($company, null, 'email')['company_email']);
 
         $this->putJson('/api/account', ['name' => 'Olivia', 'email' => 'o@x.com', 'phone' => '+61 400 000 000', 'job_title' => 'Owner'], $h)
             ->assertOk()->assertJsonPath('user.job_title', 'Owner')->assertJsonPath('user.phone', '+61 400 000 000');
@@ -142,7 +142,7 @@ class SettingsTest extends TestCase
     {
         $h = $this->owner();
         $method = new \ReflectionMethod(ConfigController::class, 'explainMailError');
-        $explain = fn (string $err, array $cfg = []) => $method->invoke(new ConfigController, $err, $cfg);
+        $explain = fn (string $err, array $cfg = []) => $method->invoke(new ConfigController(), $err, $cfg);
 
         $gmail = $explain('Failed to authenticate on SMTP server with username "x@gmail.com" ... code "535", with message "535-5.7.8 Username and Password not accepted."', ['host' => 'smtp.gmail.com']);
         $this->assertStringContainsString('App password', $gmail);

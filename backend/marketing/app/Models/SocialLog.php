@@ -11,7 +11,9 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 /** One WhatsApp, Messenger or X message the platform sent (or tried to). Table: social_logs; `platform` is the channel. */
 class SocialLog extends Model
 {
-    use BelongsToCompany, IsSendLog, SoftDeletes;
+    use BelongsToCompany;
+    use IsSendLog;
+    use SoftDeletes;
 
     /** The campaign types that send through a connected social account. */
     public const PLATFORMS = ['whatsapp', 'messenger', 'x'];

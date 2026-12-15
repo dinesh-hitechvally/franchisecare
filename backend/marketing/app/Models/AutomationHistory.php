@@ -8,11 +8,12 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 
 class AutomationHistory extends Model
 {
-    use BelongsToCompany, SoftDeletes;
+    use BelongsToCompany;
+    use SoftDeletes;
 
     protected $table = 'automation_history';
 
-    const UPDATED_AT = null;
+    public const UPDATED_AT = null;
 
     protected $guarded = ['id'];
 

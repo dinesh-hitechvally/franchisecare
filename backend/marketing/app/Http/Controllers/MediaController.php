@@ -50,7 +50,7 @@ class MediaController extends Controller
         $fileName = Attachments::cleanName($file->getClientOriginalName());
         Storage::disk('local')->putFileAs("media/{$company}", $file, "{$token}.{$ext}");
 
-        $media = (new Media)->forceFill([
+        $media = (new Media())->forceFill([
             'company_id' => $company, 'token' => $token,
             'name' => trim((string) $request->input('name')) ?: pathinfo($fileName, PATHINFO_FILENAME),
             'file_name' => $fileName, 'path' => "media/{$company}/{$token}.{$ext}",
@@ -102,7 +102,7 @@ class MediaController extends Controller
         $title = trim((string) ($d['name'] ?? '')) ?: 'Photo by '.$author;
         Storage::disk('local')->put("media/{$company}/{$token}.{$ext}", $data);
 
-        $media = (new Media)->forceFill([
+        $media = (new Media())->forceFill([
             'company_id' => $company, 'token' => $token, 'name' => $title, 'file_name' => Attachments::cleanName($source.'-'.Str::slug($title).'.'.$ext),
             'path' => "media/{$company}/{$token}.{$ext}", 'mime' => $mime, 'kind' => 'image', 'size' => strlen($data),
             'width' => $info[0], 'height' => $info[1], 'alt' => $title,

@@ -24,10 +24,10 @@ class PurchaseSegmentTest extends TestCase
 
     protected function person(string $name, array $purchases): Person
     {
-        $person = (new Person)->forceFill(['company_id' => $this->company->id, 'first_name' => $name, 'email' => strtolower($name).'@x.com']);
+        $person = (new Person())->forceFill(['company_id' => $this->company->id, 'first_name' => $name, 'email' => strtolower($name).'@x.com']);
         $person->save();
         foreach ($purchases as $i => [$cents, $daysAgo]) {
-            (new PersonPurchase)->forceFill([
+            (new PersonPurchase())->forceFill([
                 'company_id' => $this->company->id, 'person_id' => $person->id, 'platform' => 'stripe', 'external_id' => $name.$i,
                 'amount' => $cents, 'currency' => 'AUD', 'purchased_at' => now()->subDays($daysAgo),
             ])->save();

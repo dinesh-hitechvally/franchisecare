@@ -53,7 +53,7 @@ class MessageRenderer
      */
     public static function previewTags(Company $company): array
     {
-        $r = new self;
+        $r = new self();
         $real = $r->vars($company, null, 'email');
         $tag = fn (string $kind, string $value, string $label, bool $set = true) => ['kind' => $kind, 'value' => $value, 'set' => $set, 'label' => $label];
         $tags = [];

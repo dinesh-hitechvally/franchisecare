@@ -55,7 +55,7 @@ class ScrapeIntake
     /** One line in the scraping log (a person that arrived, a page that was read, a request that was turned away). */
     public static function log(Company $company, ScrapeStatus $status, array $values): ScrapeLog
     {
-        $log = (new ScrapeLog)->forceFill([
+        $log = (new ScrapeLog())->forceFill([
             'company_id' => $company->id, 'status' => $status,
             'person_id' => $values['person_id'] ?? null, 'email' => $values['email'] ?? null, 'phone' => $values['phone'] ?? null,
             'name' => isset($values['name']) ? mb_substr($values['name'], 0, 255) : null,
@@ -141,7 +141,7 @@ class ScrapeIntake
         $fields = array_filter(['first_name' => $row['first_name'], 'last_name' => $row['last_name'], 'phone' => $row['phone']], fn ($v) => $v !== null);
 
         if ($created) {
-            $person = (new Person)->forceFill($fields + ['company_id' => $company->id, 'email' => $row['email'], 'source' => 'scrape', 'is_subscribed' => false]);
+            $person = (new Person())->forceFill($fields + ['company_id' => $company->id, 'email' => $row['email'], 'source' => 'scrape', 'is_subscribed' => false]);
             $person->save();
         } elseif ($settings['update_existing']) {
             foreach ($fields as $field => $value) {

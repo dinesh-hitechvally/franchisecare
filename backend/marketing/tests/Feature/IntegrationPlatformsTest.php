@@ -29,7 +29,7 @@ class IntegrationPlatformsTest extends TestCase
             'company_name' => 'Acme', 'name' => 'Owner', 'email' => 'o@x.com', 'password' => 'password123', 'password_confirmation' => 'password123',
         ])->assertOk()->json('token');
         $this->h = ['Authorization' => 'Bearer '.$token, 'Accept' => 'application/json'];
-        Http::swap(new Factory);
+        Http::swap(new Factory());
     }
 
     protected function urlQuery(Request $request): array
@@ -173,7 +173,7 @@ class IntegrationPlatformsTest extends TestCase
 
     protected function fakeHubspotDenied(): void
     {
-        Http::swap(new Factory);
+        Http::swap(new Factory());
         Http::fake(['api.hubapi.com/*' => Http::response(['status' => 'error', 'category' => 'MISSING_SCOPES'], 403)]);
     }
 

@@ -93,7 +93,11 @@ class SquareProvider extends ApiProvider
         $customers = [];
         foreach ($body['customers'] ?? [] as $c) {
             $customers[] = $this->customer(
-                $c['id'] ?? '', $c['email_address'] ?? null, $c['given_name'] ?? null, $c['family_name'] ?? null, $c['phone_number'] ?? null,
+                $c['id'] ?? '',
+                $c['email_address'] ?? null,
+                $c['given_name'] ?? null,
+                $c['family_name'] ?? null,
+                $c['phone_number'] ?? null,
                 ! empty($c['preferences']['email_unsubscribed']) ? 'unsubscribed' : null,
             );
         }

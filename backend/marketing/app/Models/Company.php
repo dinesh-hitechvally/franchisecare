@@ -8,7 +8,8 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Company extends Model
 {
-    use Auditable, SoftDeletes;
+    use Auditable;
+    use SoftDeletes;
 
     protected $guarded = [];
 

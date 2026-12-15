@@ -15,11 +15,16 @@ use Throwable;
 
 class SendWebhookJob implements ShouldQueue
 {
-    use Dispatchable, InteractsWithQueue, Queueable, SerializesModels;
+    use Dispatchable;
+    use InteractsWithQueue;
+    use Queueable;
+    use SerializesModels;
 
     public int $tries = 1;
 
-    public function __construct(public int $webhookId, public string $event, public array $data) {}
+    public function __construct(public int $webhookId, public string $event, public array $data)
+    {
+    }
 
     public function handle(): void
     {

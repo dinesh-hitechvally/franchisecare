@@ -258,7 +258,7 @@ class TwoFactor
         $codes = [];
         for ($i = 0; $i < self::RECOVERY_CODES; $i++) {
             $codes[] = Str::lower(Str::random(5).'-'.Str::random(5));
-            (new TwoFactorRecoveryCode)->forceFill(['user_id' => $user->id, 'code_hash' => self::hash(end($codes))])->save();
+            (new TwoFactorRecoveryCode())->forceFill(['user_id' => $user->id, 'code_hash' => self::hash(end($codes))])->save();
         }
 
         return $codes;
@@ -300,7 +300,7 @@ class TwoFactor
         }
         TwoFactorDevice::where('user_id', $user->id)->where('verified_at', '<', now()->subDays($days))->delete(); // the ones that ran out
         $token = Str::random(60);
-        (new TwoFactorDevice)->forceFill(['user_id' => $user->id, 'token_hash' => hash('sha256', $token), 'name' => self::deviceName($userAgent), 'verified_at' => now()])->save();
+        (new TwoFactorDevice())->forceFill(['user_id' => $user->id, 'token_hash' => hash('sha256', $token), 'name' => self::deviceName($userAgent), 'verified_at' => now()])->save();
 
         return $token;
     }

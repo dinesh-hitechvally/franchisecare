@@ -33,7 +33,7 @@ class FormController extends Controller
         } while (Form::withoutGlobalScope('company')->where('slug', $slug)->exists());
 
         // slug is a guarded attribute (clients must not choose it), so set it explicitly
-        $form = (new Form)->forceFill($data + ['slug' => $slug]);
+        $form = (new Form())->forceFill($data + ['slug' => $slug]);
         $form->save();
 
         return response($this->present($form), 201);
@@ -180,7 +180,7 @@ class FormController extends Controller
 
             $options = in_array($f['type'], ['dropdown', 'radio'], true) ? $f['options'] : null;
             if (! $field) {
-                $field = (new PersonField)->forceFill(['key' => $f['key'], 'label' => $f['label'], 'type' => $f['type'], 'options' => $options]);
+                $field = (new PersonField())->forceFill(['key' => $f['key'], 'label' => $f['label'], 'type' => $f['type'], 'options' => $options]);
                 $field->save();
                 $existing[$f['key']] = $field;
             } elseif ($options && array_diff($options, $field->options ?? [])) {

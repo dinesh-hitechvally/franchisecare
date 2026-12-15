@@ -27,7 +27,7 @@ class PersonSources
             $keys = ['person_id' => $person->id, 'platform' => $platform, 'integration_id' => $integrationId] + ($integrationId ? [] : ['external_id' => $externalId]);
 
             // a caller that has already looked the row up passes it (or null for none) and saves the query
-            $row = (array_key_exists('row', $o) ? $o['row'] : PersonSource::withoutGlobalScope('company')->where($keys)->first()) ?? new PersonSource;
+            $row = (array_key_exists('row', $o) ? $o['row'] : PersonSource::withoutGlobalScope('company')->where($keys)->first()) ?? new PersonSource();
             $isNew = ! $row->exists;
             $row->forceFill($keys + ['company_id' => $person->company_id]);
             if ($externalId !== '') {
@@ -55,7 +55,7 @@ class PersonSources
     public static function event(Person $person, string $platform, string $action, array $o = []): void
     {
         try {
-            (new PersonSyncEvent)->forceFill([
+            (new PersonSyncEvent())->forceFill([
                 'company_id' => $person->company_id, 'person_id' => $person->id, 'platform' => $platform,
                 'integration_id' => ($o['integration_id'] ?? null) ?: null, 'sync_id' => $o['sync_id'] ?? null,
                 'direction' => strtoupper($o['direction'] ?? 'in'), 'action' => strtoupper($action),

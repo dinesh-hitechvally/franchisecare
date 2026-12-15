@@ -12,7 +12,9 @@ use Illuminate\Support\Str;
 /** One email the platform sent (or tried to). Table: email_logs. */
 class EmailLog extends Model
 {
-    use BelongsToCompany, IsSendLog, SoftDeletes;
+    use BelongsToCompany;
+    use IsSendLog;
+    use SoftDeletes;
 
     public const CHANNEL = 'email';
 

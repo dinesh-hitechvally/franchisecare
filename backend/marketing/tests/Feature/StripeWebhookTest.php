@@ -34,7 +34,7 @@ class StripeWebhookTest extends TestCase
         $this->app['auth']->forgetGuards();
         $token = $this->postJson('/api/register', ['company_name' => 'Acme', 'name' => 'Owner', 'email' => 'o@x.com', 'password' => 'password123', 'password_confirmation' => 'password123'])->assertOk()->json('token');
         $this->h = ['Authorization' => 'Bearer '.$token, 'Accept' => 'application/json'];
-        Http::swap(new Factory);
+        Http::swap(new Factory());
         Http::fake(fn (Request $r) => str_contains($r->url(), '/v1/account') ? Http::response(['business_profile' => ['name' => 'Acme']]) : Http::response(['data' => [], 'has_more' => false]));
         $this->postJson('/api/integrations', ['provider' => 'stripe', 'secret_key' => 'rk_test_abcdef123456', 'import_now' => false], $this->h)->assertStatus(201);
         $this->connection = Integration::withoutGlobalScopes()->sole();
@@ -141,7 +141,7 @@ class StripeWebhookTest extends TestCase
 
     protected function workflow(string $trigger): Workflow
     {
-        $workflow = (new Workflow)->forceFill([
+        $workflow = (new Workflow())->forceFill([
             'company_id' => $this->connection->company_id, 'name' => $trigger, 'status' => 'ACTIVE', 'trigger_type' => $trigger, 'trigger_config' => [],
             'steps' => [['type' => 'add_tag', 'config' => ['tag_id' => 0]]],
         ]);
@@ -197,7 +197,7 @@ class StripeWebhookTest extends TestCase
     public function test_a_payment_from_a_customer_not_met_yet_asks_stripe_who_they_are(): void
     {
         $this->saveSecret();
-        Http::swap(new Factory);
+        Http::swap(new Factory());
         Http::fake(['*/v1/customers/cus_77' => Http::response(['id' => 'cus_77', 'email' => 'new@example.com', 'name' => 'Nia New', 'phone' => null])]);
 
         $this->event($this->paymentEvent(['id' => 'pi_77', 'customer' => 'cus_77']))->assertOk()->assertJsonPath('handled', 'purchase');
@@ -209,7 +209,7 @@ class StripeWebhookTest extends TestCase
     public function test_a_payment_nobody_can_be_found_for_and_other_events_are_acknowledged_and_ignored(): void
     {
         $this->saveSecret();
-        Http::swap(new Factory);
+        Http::swap(new Factory());
         Http::fake(fn () => Http::response([], 404)); // Stripe does not know the customer either
 
         $this->event($this->paymentEvent(['customer' => 'cus_ghost']))->assertOk()->assertJsonPath('handled', 'ignored');

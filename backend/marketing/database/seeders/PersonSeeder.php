@@ -42,7 +42,7 @@ class PersonSeeder extends DemoSeeder
             if (self::find($biz, $email, $phone)) {
                 continue;
             }
-            (new Person)->forceFill([
+            (new Person())->forceFill([
                 'company_id' => $biz, 'first_name' => $first, 'last_name' => $last, 'email' => $email, 'phone' => $phone,
                 'source' => $source, 'is_subscribed' => $subscribed,
             ])->save();

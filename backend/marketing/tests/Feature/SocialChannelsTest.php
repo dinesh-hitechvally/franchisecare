@@ -31,7 +31,7 @@ class SocialChannelsTest extends TestCase
     /** A fresh fake: a second Http::fake() would only add stubs after the first, which would still win. */
     protected function fake(array $stubs): void
     {
-        Http::swap(new Factory);
+        Http::swap(new Factory());
         Http::fake($stubs);
     }
 

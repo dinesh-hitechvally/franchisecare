@@ -35,7 +35,7 @@ class ScrapeCrawlerTest extends TestCase
     /** A pretend website: path => html, or ['status' =>, 'body' =>, 'type' =>, 'headers' =>]. Anything else is a 404. */
     protected function site(array $routes): void
     {
-        Http::swap(new Factory);
+        Http::swap(new Factory());
         Http::fake(function (Request $r) use ($routes) {
             $path = parse_url($r->url(), PHP_URL_PATH) ?: '/';
             $route = $routes[$path] ?? ['status' => 404, 'body' => 'Not found'];
@@ -47,7 +47,7 @@ class ScrapeCrawlerTest extends TestCase
 
     protected function domain(string $host = 'acme-site.test', string $path = ''): ScrapeDomain
     {
-        $domain = (new ScrapeDomain)->forceFill(['company_id' => $this->company->id, 'url' => 'https://'.$host.$path, 'host' => $host]);
+        $domain = (new ScrapeDomain())->forceFill(['company_id' => $this->company->id, 'url' => 'https://'.$host.$path, 'host' => $host]);
         $domain->save();
 
         return $domain;
@@ -343,7 +343,7 @@ HTML;
     public function test_the_search_works_for_a_company_without_anyone_signed_in_and_never_touches_another(): void
     {
         $other = Company::create(['name' => 'Other']);
-        (new Person)->forceFill(['company_id' => $other->id, 'email' => 'hello@acme-site.test', 'is_subscribed' => true])->save(); // the same address, at another company
+        (new Person())->forceFill(['company_id' => $other->id, 'email' => 'hello@acme-site.test', 'is_subscribed' => true])->save(); // the same address, at another company
         $this->site(['/' => '<p>hello@acme-site.test</p>']);
 
         $this->crawl($this->domain());

@@ -9,7 +9,9 @@ use RuntimeException;
 /** A web search for some words (the Brave Search API), to find websites to look for contacts on. The key belongs to the company. */
 class WebSearch
 {
-    public function __construct(protected string $key) {}
+    public function __construct(protected string $key)
+    {
+    }
 
     /**
      * The addresses of the pages the search returned. Throws a message fit to show: a refused key, a busy service, or no answer.

@@ -23,7 +23,7 @@ class PageExtractor
      */
     public static function extract(string $html, string $pageUrl): array
     {
-        $dom = new DOMDocument;
+        $dom = new DOMDocument();
         $previous = libxml_use_internal_errors(true);
         $dom->loadHTML('<?xml encoding="utf-8" ?>'.$html, LIBXML_NOERROR | LIBXML_NOWARNING | LIBXML_NONET);
         libxml_clear_errors();

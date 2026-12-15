@@ -10,7 +10,9 @@ use Illuminate\Support\Str;
 
 class Person extends Model
 {
-    use Auditable, BelongsToCompany, SoftDeletes;
+    use Auditable;
+    use BelongsToCompany;
+    use SoftDeletes;
 
     public function auditLabel(): string
     {

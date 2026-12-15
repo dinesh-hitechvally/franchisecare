@@ -36,12 +36,12 @@ class KlaviyoExportTest extends TestCase
         ])->assertOk()->json('token');
         $this->h = ['Authorization' => 'Bearer '.$token, 'Accept' => 'application/json'];
         $this->company = Company::first()->id;
-        Http::swap(new Factory);
+        Http::swap(new Factory());
     }
 
     protected function person(string $email, array $more = []): Person
     {
-        return tap((new Person)->forceFill(array_merge(['company_id' => $this->company, 'email' => $email, 'is_subscribed' => true, 'source' => 'manual'], $more)))->save();
+        return tap((new Person())->forceFill(array_merge(['company_id' => $this->company, 'email' => $email, 'is_subscribed' => true, 'source' => 'manual'], $more)))->save();
     }
 
     /**
@@ -52,7 +52,7 @@ class KlaviyoExportTest extends TestCase
     {
         $this->calls = [];
         $n = 0;
-        Http::swap(new Factory); // a fresh client: a second fake in one test would not replace the first
+        Http::swap(new Factory()); // a fresh client: a second fake in one test would not replace the first
         Http::fake(function (Request $r) use ($known, $status, &$n) {
             $this->calls[] = $r;
             $path = parse_url($r->url(), PHP_URL_PATH);
@@ -186,7 +186,7 @@ class KlaviyoExportTest extends TestCase
         $id = Integration::withoutGlobalScopes()->sole()->id;
 
         // the connection was made before Lists was switched on: Klaviyo still reads profiles but refuses the lists, and says why
-        Http::swap(new Factory);
+        Http::swap(new Factory());
         Http::fake(fn (Request $r) => Http::response(['errors' => [['code' => 'permission_denied', 'detail' => 'Your access token is missing required scopes: lists:read']]], 403));
 
         $message = $this->getJson("/api/integrations/$id/audiences", $this->h)->assertStatus(422)->json('message');
@@ -201,7 +201,7 @@ class KlaviyoExportTest extends TestCase
         $id = Integration::withoutGlobalScopes()->sole()->id;
 
         // a connection that can read, but was not given the permission to read lists or to write lists
-        Http::swap(new Factory);
+        Http::swap(new Factory());
         $this->calls = [];
         Http::fake(function (Request $r) {
             $this->calls[] = $r;
@@ -232,7 +232,7 @@ class KlaviyoExportTest extends TestCase
         $this->connect('import');
         $id = Integration::withoutGlobalScopes()->sole()->id;
 
-        Http::swap(new Factory);
+        Http::swap(new Factory());
         Http::fake(fn (Request $r) => Http::response(['errors' => [['code' => 'not_authenticated']]], 401));
         $this->postJson("/api/integrations/$id/permissions", [], $this->h)->assertStatus(422)->assertJsonPath('message', 'Klaviyo no longer accepts this connection. Reconnect it.');
 

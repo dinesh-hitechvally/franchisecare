@@ -32,10 +32,10 @@ class JobsAnalyticsTest extends TestCase
     {
         $this->getJson('/api/lists', $this->h)->assertOk(); // signs the test in: the rows below belong to the company
         $company = Company::first()->id;
-        $integration = (new Integration)->forceFill(['company_id' => $company, 'provider' => 'wix', 'name' => 'Test', 'store_url' => '', 'status' => 'connected', 'secrets' => [], 'settings' => []]);
+        $integration = (new Integration())->forceFill(['company_id' => $company, 'provider' => 'wix', 'name' => 'Test', 'store_url' => '', 'status' => 'connected', 'secrets' => [], 'settings' => []]);
         $integration->save();
         foreach (['RUNNING', 'SUCCESS', 'SUCCESS', 'FAILED'] as $status) {
-            (new IntegrationSync)->forceFill(['company_id' => $company, 'integration_id' => $integration->id, 'trigger' => 'MANUAL', 'full' => false, 'status' => $status, 'started_at' => now()])->save();
+            (new IntegrationSync())->forceFill(['company_id' => $company, 'integration_id' => $integration->id, 'trigger' => 'MANUAL', 'full' => false, 'status' => $status, 'started_at' => now()])->save();
         }
         Campaign::create(['name' => 'Later', 'type' => 'sms', 'body' => 'hi'])->forceFill(['status' => 'SCHEDULED'])->save();
         Campaign::create(['name' => 'Done', 'type' => 'sms', 'body' => 'hi'])->forceFill(['status' => 'SENT'])->save();

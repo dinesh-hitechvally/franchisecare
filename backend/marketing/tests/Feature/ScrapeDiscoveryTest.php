@@ -55,7 +55,7 @@ class ScrapeDiscoveryTest extends TestCase
 
     protected function domain(string $host, array $over = []): ScrapeDomain
     {
-        $domain = (new ScrapeDomain)->forceFill(['company_id' => $this->company->id, 'url' => 'https://'.$host, 'host' => $host] + $over);
+        $domain = (new ScrapeDomain())->forceFill(['company_id' => $this->company->id, 'url' => 'https://'.$host, 'host' => $host] + $over);
         $domain->save();
 
         return $domain;
@@ -64,7 +64,7 @@ class ScrapeDiscoveryTest extends TestCase
     /** A pretend search service that answers with these result addresses (and records what it was asked). */
     protected function search(array $byWords, int $status = 200): void
     {
-        Http::swap(new Factory);
+        Http::swap(new Factory());
         Http::fake(function (Request $r) use ($byWords, $status) {
             if (! str_contains($r->url(), 'api.search.brave.com')) {
                 return Http::response('', 404);
@@ -250,7 +250,7 @@ class ScrapeDiscoveryTest extends TestCase
 
     protected function pageWithLinks(): void
     {
-        Http::swap(new Factory);
+        Http::swap(new Factory());
         Http::fake(function (Request $r) {
             $path = parse_url($r->url(), PHP_URL_PATH) ?: '/';
             if ($path === '/robots.txt') {

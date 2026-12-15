@@ -37,12 +37,12 @@ class IntegrationExportTest extends TestCase
         ])->assertOk()->json('token');
         $this->h = ['Authorization' => 'Bearer '.$token, 'Accept' => 'application/json'];
         $this->company = Company::first()->id;
-        Http::swap(new Factory);
+        Http::swap(new Factory());
     }
 
     protected function person(string $email, array $more = []): Person
     {
-        $person = (new Person)->forceFill(array_merge(['company_id' => $this->company, 'email' => $email, 'is_subscribed' => true, 'source' => 'manual'], $more));
+        $person = (new Person())->forceFill(array_merge(['company_id' => $this->company, 'email' => $email, 'is_subscribed' => true, 'source' => 'manual'], $more));
         $person->save();
 
         return $person;
@@ -198,7 +198,7 @@ class IntegrationExportTest extends TestCase
         $this->postJson("/api/integrations/$id/sync", [], $this->h)->assertStatus(202);
         $this->assertSame(['/3.0/lists/aud1/members/'.md5('new@example.com')], array_map(fn ($c) => $c[1], $this->memberCalls('PUT')));
 
-        Http::swap(new Factory);
+        Http::swap(new Factory());
         Http::fake(['*' => Http::response(['title' => 'API Key Invalid'], 401)]);
         $this->postJson("/api/integrations/$id/sync", ['full' => true], $this->h)->assertStatus(202);
         $this->assertSame('failed', IntegrationSync::withoutGlobalScope('company')->latest('id')->first()->status);

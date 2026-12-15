@@ -11,7 +11,9 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 /** One push notification the platform sent (or tried to), to one device. Table: push_logs. "log" as the service means Log only: nothing left the server. */
 class PushLog extends Model
 {
-    use BelongsToCompany, IsSendLog, SoftDeletes;
+    use BelongsToCompany;
+    use IsSendLog;
+    use SoftDeletes;
 
     public const CHANNEL = 'push';
 

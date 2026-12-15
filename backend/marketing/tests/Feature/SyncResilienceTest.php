@@ -32,7 +32,7 @@ class SyncResilienceTest extends TestCase
             'company_name' => 'Acme', 'name' => 'Owner', 'email' => 'o@x.com', 'password' => 'password123', 'password_confirmation' => 'password123',
         ])->assertOk()->json('token');
         $this->h = ['Authorization' => 'Bearer '.$token, 'Accept' => 'application/json'];
-        Http::swap(new Factory);
+        Http::swap(new Factory());
     }
 
     /** A connected Stripe account whose customers answer with the given status. */
@@ -50,7 +50,7 @@ class SyncResilienceTest extends TestCase
     /** From now on every request to the platform is answered with this status (a fresh client: a second fake would not replace the first). */
     protected function platformAnswers(int $status): void
     {
-        Http::swap(new Factory);
+        Http::swap(new Factory());
         Http::fake(fn () => Http::response([], $status));
     }
 

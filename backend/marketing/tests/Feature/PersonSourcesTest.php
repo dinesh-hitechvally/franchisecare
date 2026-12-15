@@ -31,7 +31,7 @@ class PersonSourcesTest extends TestCase
         ])->assertOk()->json('token');
         $this->h = ['Authorization' => 'Bearer '.$token, 'Accept' => 'application/json'];
         $this->company = Company::first()->id;
-        Http::swap(new Factory);
+        Http::swap(new Factory());
     }
 
     protected function fakeMailchimp(): void
@@ -90,7 +90,7 @@ class PersonSourcesTest extends TestCase
     public function test_a_person_sent_to_mailchimp_stores_the_id_mailchimp_gave_them(): void
     {
         $this->fakeMailchimp();
-        $person = tap((new Person)->forceFill(['company_id' => $this->company, 'email' => 'sub@example.com', 'source' => 'form', 'is_subscribed' => true]))->save();
+        $person = tap((new Person())->forceFill(['company_id' => $this->company, 'email' => 'sub@example.com', 'source' => 'form', 'is_subscribed' => true]))->save();
 
         $this->connectMailchimp('export');
 

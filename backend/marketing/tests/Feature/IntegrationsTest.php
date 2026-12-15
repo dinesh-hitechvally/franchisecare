@@ -43,7 +43,7 @@ class IntegrationsTest extends TestCase
     /** A new fake that replaces any earlier one (Http::fake keeps the first stub that matches, so a second call would not change anything). */
     protected function http(): void
     {
-        Http::swap(new Factory);
+        Http::swap(new Factory());
     }
 
     /** The envelope itself: json() shows only what is inside it. */
@@ -329,7 +329,7 @@ class IntegrationsTest extends TestCase
     public function test_existing_people_are_completed_never_overwritten_never_resubscribed_and_a_store_side_unsubscribe_is_honoured(): void
     {
         $this->fakeWoo(1, 1); // one customer: woo1@example.com, Woo1 Buyer, +61400000001
-        $mk = fn ($attrs) => (new Person)->forceFill(['company_id' => Company::value('id')] + $attrs)->save();
+        $mk = fn ($attrs) => (new Person())->forceFill(['company_id' => Company::value('id')] + $attrs)->save();
         $mk(['email' => 'woo1@example.com', 'first_name' => 'Kept', 'last_name' => null, 'phone' => null, 'is_subscribed' => false, 'source' => 'form']);
 
         $id = $this->postJson('/api/integrations', ['provider' => 'woocommerce', 'url' => 'https://shop.test', 'consumer_key' => 'a', 'consumer_secret' => 'b', 'subscribe_mode' => 'all', 'confirm_permission' => true], $this->h)->assertCreated()->json('id');

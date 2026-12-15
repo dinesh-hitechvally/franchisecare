@@ -11,7 +11,9 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Campaign extends Model
 {
-    use Auditable, BelongsToCompany, SoftDeletes;
+    use Auditable;
+    use BelongsToCompany;
+    use SoftDeletes;
 
     protected $guarded = ['id', 'company_id', 'status', 'started_at', 'completed_at', 'audience_skipped', 'audience_total'];
 

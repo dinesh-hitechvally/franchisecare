@@ -30,7 +30,7 @@ class MarketplacesTest extends TestCase
             'company_name' => 'Acme', 'name' => 'Owner', 'email' => 'o@x.com', 'password' => 'password123', 'password_confirmation' => 'password123',
         ])->assertOk()->json('token');
         $this->h = ['Authorization' => 'Bearer '.$token, 'Accept' => 'application/json'];
-        Http::swap(new Factory);
+        Http::swap(new Factory());
     }
 
     /** @param  callable(Request, string, array): mixed  $answer  the reply for a request: (request, path, query) */

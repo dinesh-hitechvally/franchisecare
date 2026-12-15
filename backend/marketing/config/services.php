@@ -139,12 +139,12 @@ return [
     'mail_oauth' => [
         'frontend_url' => env('FRONTEND_URL', 'http://localhost:5173'),
         'google' => [
-            'client_id' => env('GOOGLE_MAIL_CLIENT_ID'), 
+            'client_id' => env('GOOGLE_MAIL_CLIENT_ID'),
             'client_secret' => env('GOOGLE_MAIL_CLIENT_SECRET')
         ],
         'microsoft' => [
-            'client_id' => env('MICROSOFT_MAIL_CLIENT_ID'), 
-            'client_secret' => env('MICROSOFT_MAIL_CLIENT_SECRET'), 
+            'client_id' => env('MICROSOFT_MAIL_CLIENT_ID'),
+            'client_secret' => env('MICROSOFT_MAIL_CLIENT_SECRET'),
             'tenant' => env('MICROSOFT_MAIL_TENANT', 'common')
         ],
     ],

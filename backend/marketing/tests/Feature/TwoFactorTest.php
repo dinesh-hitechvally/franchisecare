@@ -33,9 +33,10 @@ class TwoFactorTest extends TestCase
         $this->h = ['Authorization' => 'Bearer '.$token, 'Accept' => 'application/json'];
 
         $test = $this;
-        $driver = new class($test) implements SmsDriver
-        {
-            public function __construct(protected TwoFactorTest $test) {}
+        $driver = new class ($test) implements SmsDriver {
+            public function __construct(protected TwoFactorTest $test)
+            {
+            }
 
             public function send(string $to, string $body): string
             {
@@ -44,9 +45,10 @@ class TwoFactorTest extends TestCase
                 return 'x';
             }
         };
-        $this->app->instance(SmsManager::class, new class($driver) extends SmsManager
-        {
-            public function __construct(protected SmsDriver $driver) {}
+        $this->app->instance(SmsManager::class, new class ($driver) extends SmsManager {
+            public function __construct(protected SmsDriver $driver)
+            {
+            }
 
             public function forCompany($company): SmsDriver
             {
@@ -302,8 +304,8 @@ class TwoFactorTest extends TestCase
         $ada = User::where('email', 'ada@acme.com')->first();
         $ed = User::where('email', 'ed@acme.com')->first();
         $owner = User::where('email', 'o@acme.com')->first();
-        (new TwoFactorMethod)->forceFill(['user_id' => $ed->id, 'type' => TwoFactorType::Email, 'confirmed_at' => now()])->save();
-        (new TwoFactorMethod)->forceFill(['user_id' => $owner->id, 'type' => TwoFactorType::Email, 'confirmed_at' => now()])->save();
+        (new TwoFactorMethod())->forceFill(['user_id' => $ed->id, 'type' => TwoFactorType::Email, 'confirmed_at' => now()])->save();
+        (new TwoFactorMethod())->forceFill(['user_id' => $owner->id, 'type' => TwoFactorType::Email, 'confirmed_at' => now()])->save();
         $edToken = $this->postJson('/api/login', ['email' => 'ada@acme.com', 'password' => 'password123'])->json('token'); // Ada has no second step
         $a = ['Authorization' => 'Bearer '.$edToken, 'Accept' => 'application/json'];
 
@@ -418,7 +420,7 @@ class TwoFactorTest extends TestCase
 
         $this->postJson('/api/users', ['name' => 'Ed', 'email' => 'ed@acme.com', 'password' => 'password123', 'role' => 'EDITOR'], $this->h)->assertCreated();
         $ed = User::where('email', 'ed@acme.com')->first();
-        (new TwoFactorMethod)->forceFill(['user_id' => $ed->id, 'type' => TwoFactorType::Email, 'confirmed_at' => now()])->save();
+        (new TwoFactorMethod())->forceFill(['user_id' => $ed->id, 'type' => TwoFactorType::Email, 'confirmed_at' => now()])->save();
         $ed->forceFill(['two_factor_frequency' => 'WEEKLY'])->save();
 
         $this->signInWithDevice($device, 'ed@acme.com')->assertJsonPath('two_factor', true);
